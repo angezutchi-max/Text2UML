@@ -24,7 +24,7 @@ def render_template(template_name: str, context: Dict[str, Any]) -> str:
         env = jinja2.Environment(
             loader=jinja2.FileSystemLoader(str(config.TEMPLATES_DIR)),
             autoescape=False,
-            trim_blocks=True,
+            trim_blocks=False,
             lstrip_blocks=True,
         )
         template = env.get_template(template_name)

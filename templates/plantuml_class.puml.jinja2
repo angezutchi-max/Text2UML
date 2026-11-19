@@ -1,9 +1,11 @@
 @startuml
 !pragma layout smetana
-' Diagramme de classes généré de façon déterministe
 skinparam classAttributeIconSize 0
 skinparam monochrome false
-skinparam roundcorner 5
+skinparam roundcorner 8
+skinparam shadowing true
+skinparam nodesep 60
+skinparam ranksep 60
 
 {% for cls in classes %}
 {% if cls.kind == 'enumeration' %}
@@ -40,6 +42,7 @@ class {{ cls.name }} {
 {% endfor %}
 }
 {% endif %}
+
 {% endfor %}
 
 {% for rel in relations %}
@@ -54,6 +57,6 @@ class {{ cls.name }} {
 {% else %}
 {{ rel.source_class }} {% if rel.source_cardinality %}"{{ rel.source_cardinality }}" {% endif %}--> {% if rel.target_cardinality %}"{{ rel.target_cardinality }}" {% endif %}{{ rel.target_class }}{% if rel.name %} : {{ rel.name }}{% endif %}
 {% endif %}
-{% endfor %}
 
+{% endfor %}
 @enduml
