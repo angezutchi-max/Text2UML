@@ -32,9 +32,7 @@ def render_template(template_name: str, context: Dict[str, Any]) -> str:
     except ImportError:
         pass
 
-    # Repli pur Python si jinja2 n'est pas encore installé
     content = template_path.read_text(encoding="utf-8")
-    # Pour le repli, on gère les substitutions simples ou on délègue aux générateurs spécialisés
     return _simple_fallback_render(template_name, context, content)
 
 
@@ -140,6 +138,108 @@ def _simple_fallback_render(template_name: str, context: Dict[str, Any], raw_tem
             lines.append(f"    FOREIGN KEY ({jt['col1']}) REFERENCES {jt['table1']}(id) ON DELETE CASCADE,")
             lines.append(f"    FOREIGN KEY ({jt['col2']}) REFERENCES {jt['table2']}(id) ON DELETE CASCADE")
             lines.append(");\n")
+        return "\n".join(lines)
+
+    elif "java_class" in template_name:
+        cls = context.get("cls", {})
+        nom = cls.get("name", "Entite")
+        parent = f" extends {cls['parent']}" if cls.get("parent") else ""
+        interfaces = f" implements {', '.join(cls['interfaces'])}" if cls.get("interfaces") else ""
+
+        lines = [
+            "// ============================================================================",
+            "// Fichier généré automatiquement depuis le modèle validé",
+            "// Ne pas modifier manuellement",
+            "// ============================================================================",
+            "package model;",
+            "",
+            "import java.util.List;",
+            "import java.util.ArrayList;",
+            "import java.time.LocalDate;",
+            "import java.time.LocalDateTime;",
+            "",
+            f"public class {nom}{parent}{interfaces} {{",
+            "",
+            "    private Long id;",
+            "",
+        ]
+
+        # Attributs
+        for attr in cls.get("attributes", []):
+            lines.append(f"    private {attr['java_type']} {attr['name']};")
+
+        # Relations to-many
+        for rel in cls.get("to_many_relations", []):
+            lines.append(f"    private List<{rel['target_class']}> {rel['field_name']} = new ArrayList<>();")
+
+        # Relations to-one
+        for rel in cls.get("to_one_relations", []):
+            lines.append(f"    private {rel['target_class']} {rel['field_name']};")
+
+        lines.extend([
+            "",
+            f"    public {nom}() {{",
+            "    }",
+            "",
+            "    public Long getId() {",
+            "        return id;",
+            "    }",
+            "",
+            "    public void setId(Long id) {",
+            "        this.id = id;",
+            "    }",
+            "",
+        ])
+
+        # Getters/Setters pour attributs
+        for attr in cls.get("attributes", []):
+            jt = attr["java_type"]
+            n = attr["name"]
+            cap = attr["capitalized_name"]
+            lines.extend([
+                f"    public {jt} get{cap}() {{",
+                f"        return {n};",
+                "    }",
+                "",
+                f"    public void set{cap}({jt} {n}) {{",
+                f"        this.{n} = {n};",
+                "    }",
+                "",
+            ])
+
+        # Getters/Setters to-many
+        for rel in cls.get("to_many_relations", []):
+            tc = rel["target_class"]
+            fn = rel["field_name"]
+            cap = rel["capitalized_field_name"]
+            lines.extend([
+                f"    public List<{tc}> get{cap}() {{",
+                f"        return {fn};",
+                "    }",
+                "",
+                f"    public void set{cap}(List<{tc}> {fn}) {{",
+                f"        this.{fn} = {fn};",
+                "    }",
+                "",
+            ])
+
+        # Getters/Setters to-one
+        for rel in cls.get("to_one_relations", []):
+            tc = rel["target_class"]
+            fn = rel["field_name"]
+            cap = rel["capitalized_field_name"]
+            lines.extend([
+                f"    public {tc} get{cap}() {{",
+                f"        return {fn};",
+                "    }",
+                "",
+                f"    public void set{cap}({tc} {fn}) {{",
+                f"        this.{fn} = {fn};",
+                "    }",
+                "",
+            ])
+
+        lines.append("}\n")
         return "\n".join(lines)
 
     return raw_template
