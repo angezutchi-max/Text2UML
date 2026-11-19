@@ -68,20 +68,53 @@ def verifier_java(fichiers_java: Dict[str, str]) -> Tuple[bool, Optional[str]]:
             return False, f"Exception lors de l'exécution de javac : {str(exc)}"
 
 
+import config
+
+def trouver_plantuml() -> Tuple[Optional[str], Optional[Path]]:
+    """Identifie l'exécutable ou le jar PlantUML disponible."""
+    plantuml_bin = shutil.which("plantuml") or config.PLANTUML_CMD
+    jar_path = None
+    candidats = [
+        config.BASE_DIR / "plantuml.jar",
+        Path("plantuml.jar"),
+        config.BASE_DIR / "tools" / "plantuml.jar",
+    ]
+    if config.PLANTUML_JAR and Path(config.PLANTUML_JAR).exists():
+        candidats.insert(0, Path(config.PLANTUML_JAR))
+
+    for c in candidats:
+        if c.exists():
+            jar_path = c.resolve()
+            break
+
+    return plantuml_bin if plantuml_bin else None, jar_path
+
+
+def rendre_diagramme_png(plantuml_code: str) -> Optional[bytes]:
+    """Produit directement les octets PNG d'un diagramme PlantUML en local."""
+    plantuml_bin, jar_path = trouver_plantuml()
+    java_bin = shutil.which("java")
+
+    if not plantuml_bin and not (java_bin and jar_path):
+        return None
+
+    cmd = [plantuml_bin, "-pipe"] if plantuml_bin else [java_bin, "-jar", str(jar_path), "-pipe"]
+    try:
+        proc = subprocess.run(cmd, input=plantuml_code.encode("utf-8"), stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=45)
+        if proc.returncode == 0 and proc.stdout:
+            return proc.stdout
+    except Exception:
+        pass
+    return None
+
+
 def verifier_plantuml(plantuml_code: str, sortie_dir: Optional[Path] = None) -> Tuple[bool, Optional[str]]:
     """Vérifie la syntaxe PlantUML avec l'option -syntax ou plantuml.jar si disponible."""
     if not plantuml_code or not plantuml_code.strip():
         return False, "Le code PlantUML est vide."
 
-    plantuml_bin = shutil.which("plantuml")
+    plantuml_bin, jar_path = trouver_plantuml()
     java_bin = shutil.which("java")
-    jar_path = None
-
-    # Recherche éventuelle d'un jar plantuml
-    for candidat in [Path("plantuml.jar"), Path("tools/plantuml.jar")]:
-        if candidat.exists():
-            jar_path = candidat
-            break
 
     if not plantuml_bin and not (java_bin and jar_path):
         return (
@@ -93,17 +126,19 @@ def verifier_plantuml(plantuml_code: str, sortie_dir: Optional[Path] = None) -> 
         puml_file = Path(temp_dir) / "test.puml"
         puml_file.write_text(plantuml_code, encoding="utf-8")
 
-        if plantuml_bin:
-            cmd = [plantuml_bin, "-syntax", str(puml_file)]
-        else:
-            cmd = [java_bin, "-jar", str(jar_path), "-syntax", str(puml_file)]
+        cmd = [plantuml_bin, "-syntax", str(puml_file)] if plantuml_bin else [java_bin, "-jar", str(jar_path), "-syntax", str(puml_file)]
 
         try:
             res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=30)
             if res.returncode == 0:
-                # Production optionnelle de l'image si sortie_dir est fourni
-                if sortie_dir and plantuml_bin:
-                    subprocess.run([plantuml_bin, "-tpng", "-o", str(sortie_dir), str(puml_file)], timeout=30)
+                # Production réelle de l'image si sortie_dir est fourni
+                if sortie_dir:
+                    render_cmd = (
+                        [plantuml_bin, "-tpng", "-o", str(sortie_dir), str(puml_file)]
+                        if plantuml_bin
+                        else [java_bin, "-jar", str(jar_path), "-tpng", "-o", str(sortie_dir), str(puml_file)]
+                    )
+                    subprocess.run(render_cmd, timeout=30)
                 return True, None
             else:
                 msg = res.stderr.strip() or res.stdout.strip()

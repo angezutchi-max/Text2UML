@@ -39,7 +39,7 @@ def render_template(template_name: str, context: Dict[str, Any]) -> str:
 def _simple_fallback_render(template_name: str, context: Dict[str, Any], raw_template: str) -> str:
     """Générateur de repli déterministe en pur Python si Jinja2 n'est pas dans l'environnement."""
     if "plantuml_class" in template_name:
-        lines = ["@startuml", "skinparam classAttributeIconSize 0", "skinparam monochrome false", ""]
+        lines = ["@startuml", "!pragma layout smetana", "skinparam classAttributeIconSize 0", "skinparam monochrome false", ""]
         for cls in context.get("classes", []):
             kind = cls.get("kind", "class")
             nom = cls.get("name", "")

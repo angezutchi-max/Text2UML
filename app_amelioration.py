@@ -21,7 +21,7 @@ from src.llm import generer_modele
 from src.validation.schema_loop import extraire_json, executer_boucle_schema
 from src.validation.coherence_checks import valider_modele_complet
 from src.generators import generer_tous_artefacts
-from src.checks import verifier_tous_artefacts
+from src.checks import verifier_tous_artefacts, rendre_diagramme_png
 
 st.set_page_config(page_title="Text2UML - Génération Avancée", page_icon="📐", layout="wide")
 
@@ -203,14 +203,38 @@ if lancer_btn:
     ])
 
     with tab1:
-        st.subheader("Diagramme PlantUML")
-        st.code(artefacts["plantuml"], language="plantuml")
-        st.download_button(
-            "⬇️ Télécharger diagramme.puml",
-            data=artefacts["plantuml"],
-            file_name="diagramme.puml",
-            mime="text/plain",
-        )
+        st.subheader("📊 Rendu Graphique du Diagramme")
+        png_data = rendre_diagramme_png(artefacts["plantuml"])
+        if png_data:
+            st.image(png_data, caption="Diagramme généré avec succès", use_column_width=True)
+            col_d1, col_d2 = st.columns(2)
+            with col_d1:
+                st.download_button(
+                    "⬇️ Télécharger l'image PNG",
+                    data=png_data,
+                    file_name="diagramme.png",
+                    mime="image/png",
+                    use_container_width=True,
+                )
+            with col_d2:
+                st.download_button(
+                    "⬇️ Télécharger le code .puml",
+                    data=artefacts["plantuml"],
+                    file_name="diagramme.puml",
+                    mime="text/plain",
+                    use_container_width=True,
+                )
+        else:
+            st.warning("Le rendu graphique n'a pas pu être généré. Voici le code source PlantUML :")
+            st.download_button(
+                "⬇️ Télécharger diagramme.puml",
+                data=artefacts["plantuml"],
+                file_name="diagramme.puml",
+                mime="text/plain",
+            )
+
+        with st.expander("📝 Voir le code source PlantUML (.puml)", expanded=(png_data is None)):
+            st.code(artefacts["plantuml"], language="plantuml")
 
     with tab2:
         st.subheader("Modèle JSON conforme au métamodèle")
