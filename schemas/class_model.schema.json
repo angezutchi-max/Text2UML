@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ClassModelSchema",
+  "description": "Métamodèle JSON Schema Draft 2020-12 pour le diagramme de classes avec traçabilité des exigences",
+  "type": "object",
+  "required": ["classes", "relations"],
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Titre du diagramme"
+    },
+    "classes": {
+      "type": "array",
+      "description": "Liste des classes du système",
+      "items": {
+        "type": "object",
+        "required": ["name", "attributes", "source"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+            "description": "Nom de la classe (PascalCase)"
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["class", "abstract", "interface", "enumeration"],
+            "default": "class"
+          },
+          "attributes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["name", "type", "source"],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "Nom de l'attribut"
+                },
+                "type": {
+                  "type": "string",
+                  "description": "Type de l'attribut"
+                },
+                "source": {
+                  "type": "array",
+                  "items": { "type": "string" },
+                  "minItems": 1,
+                  "description": "Identifiants des exigences sources"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "methods": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["name", "source"],
+              "properties": {
+                "name": { "type": "string" },
+                "return_type": { "type": "string" },
+                "source": {
+                  "type": "array",
+                  "items": { "type": "string" },
+                  "minItems": 1
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "source": {
+            "type": "array",
+            "items": { "type": "string" },
+            "minItems": 1,
+            "description": "Identifiants des exigences sources"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "relations": {
+      "type": "array",
+      "description": "Relations entre classes",
+      "items": {
+        "type": "object",
+        "required": ["type", "source_class", "target_class", "source"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "association",
+              "composition",
+              "aggregation",
+              "agrégation",
+              "inheritance",
+              "héritage",
+              "realization",
+              "réalisation",
+              "dependency",
+              "dépendance"
+            ]
+          },
+          "source_class": {
+            "type": "string",
+            "description": "Classe source de la relation"
+          },
+          "target_class": {
+            "type": "string",
+            "description": "Classe cible de la relation"
+          },
+          "source_cardinality": {
+            "type": "string",
+            "description": "Multiplicité côté source (1, 0..1, *, 1..*, 0..*)"
+          },
+          "target_cardinality": {
+            "type": "string",
+            "description": "Multiplicité côté cible (1, 0..1, *, 1..*, 0..*)"
+          },
+          "name": {
+            "type": "string",
+            "description": "Nom ou libellé de la relation"
+          },
+          "source": {
+            "type": "array",
+            "items": { "type": "string" },
+            "minItems": 1,
+            "description": "Identifiants des exigences sources"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}
