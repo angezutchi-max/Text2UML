@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 import pytest
-from streamlit.testing.v1 import AppTest
+AppTest = pytest.importorskip("streamlit.testing.v1").AppTest
 
 from services import ai_service
 from services.diagram_types import DIAGRAM_TYPES
