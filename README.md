@@ -1,52 +1,172 @@
-# 📐 Text2UML
+# 📐 Text2UML — Prototype Amélioré de Génération Automatique de Modèles
 
-Décrivez un système en langage naturel, choisissez un type de diagramme, obtenez le schéma.
+Projet développé dans le cadre du Master 1 Informatique (Université de Yaoundé I, cours INF4027 Génie Logiciel).  
+Ce dépôt améliore le prototype initial créé par un camarade de promotion (Aurluce Feudjio) en intégrant les principes fondamentaux de l'Ingénierie Dirigée par les Modèles (IDM) : métamodélisation formelle, traçabilité des exigences, validation sémantique récursive et dérivation déterministe multi-artefacts (PlantUML, SQL DDL, Java).
 
-## Types de diagrammes
-| Type | Contenu |
-|---|---|
-| 🧱 Classes | classes, attributs, méthodes, héritage, composition, énumérations, cardinalités |
-| 🗄️ Entité-association | tables, clés primaires/étrangères, notation pattes de corbeau |
-| 🎯 Cas d'utilisation | acteurs, cas, `include`, `extend`, généralisation |
-| 🔁 Séquence | messages, retours, `alt` / `opt` / `loop` / `par`, notes |
-| 🔀 Activité | décisions, boucles, parallélisme, couloirs |
-| 🚦 États | états, événements, gardes, actions |
-| 🏗️ Composants | architecture : services, bases, équipements, liens synchrones/asynchrones |
+---
 
-## Installation
+## 🏛️ Schéma de l'Architecture Cible
+
+```
++-------------------------------------------------------------------------------+
+|                        Exigences Formelles (JSON)                             |
+|               [{"id": "EF1", "texte": "..."}, {"id": "RM1", ...}]             |
++-------------------------------------------------------------------------------+
+                                       │
+                                       ▼
+                     +-----------------------------------+
+                     |         Prompt Versionné          |
+                     |  (prompts/ ou model_types/)       |
+                     +-----------------------------------+
+                                       │
+                                       ▼
+                     +-----------------------------------+
+                     |            LLM (Grok)             |
+                     +-----------------------------------+
+                                       │ (JSON brut)
+                                       ▼
+                     +───────────────────────────────────+
+                     │ [Validation 1] Métamodèle JSON    │ <─── Erreur renvoyée au LLM
+                     │ Schema (Draft 2020-12)            │      (boucle : 3 essais max)
+                     +───────────────────────────────────+
+                                       │ (Modèle JSON syntaxiquement valide)
+                                       ▼
+                     +───────────────────────────────────+
+                     │ [Validation 2] Contrôles sémant.  │
+                     │  - Cohérence (types, multiplicités)│
+                     │  - Matrice Exigences x Éléments   │
+                     │  - Détection hallucinations       │
+                     +───────────────────────────────────+
+                                       │ (Modèle validé)
+                                       ▼
+                +─────────────────────────────────────────────+
+                │   Gabarits Déterministes Jinja2 (sans LLM)  │
+                +─────────────────────────────────────────────+
+                     │                 │                 │
+                     ▼                 ▼                 ▼
+             +───────────────+ +───────────────+ +───────────────+
+             |   PlantUML    | |    SQL DDL    | |  Java (POJO)  |
+             |  (Diagramme)  | |  (Relat./FK)  | |  (Squelettes) |
+             +───────────────+ +───────────────+ +───────────────+
+                     │                 │                 │
+                     ▼                 ▼                 ▼
+             +───────────────+ +───────────────+ +───────────────+
+             | plantuml -syn | | Exécution sur | | Compilation   |
+             | (Vérif. image)| | SQLite mémoire| |  avec javac   |
+             +───────────────+ +───────────────+ +───────────────+
+                                       │
+                                       ▼
+                     +───────────────────────────────────+
+                     |  Journalisation complète runs/    |
+                     |  + Évaluation comparative (C1/C2/C3)
+                     +───────────────────────────────────+
+```
+
+---
+
+## ⚙️ Installation
+
+### Prérequis
+- **Python** : Python 3.8 ou supérieur
+- **Java** : JDK 11 ou supérieur (`javac` requis pour la vérification des squelettes Java)
+- **PlantUML** *(optionnel mais recommandé pour le rendu local)* : `sudo apt install -y plantuml`
+
+### Déploiement de l'environnement virtuel
 ```bash
+# Cloner le dépôt et se placer à la racine
+cd Text2ULM
+
+# Installer les dépendances
 pip install -r requirements.txt
-cp .env.example .env        # puis renseigner GROQ_API_KEY
-streamlit run app.py
 ```
 
-**Rendu des images** (au choix) :
-1. `plantuml` dans le PATH, ou
-2. Java + `plantuml.jar` placé à côté de `app.py` (ou `PLANTUML_JAR=chemin` dans `.env`), ou
-3. rien à installer : l'application utilise le serveur public PlantUML (le texte du diagramme y est envoyé ;
-   `ALLOW_ONLINE_RENDER=false` pour l'interdire).
+---
 
-## Organisation
-```
-app.py                    interface Streamlit
-config.py                 variables d'environnement
-utils.py                  noms, identifiants PlantUML, cardinalités
-models/uml_model.py       un modèle Pydantic par type de diagramme (tolérant aux variantes du LLM)
-services/diagram_types.py catalogue : prompts, règles, exemples, statistiques
-services/ai_service.py    appel Groq, extraction JSON, reprises automatiques
-services/validator.py     nettoyage et contrôle de cohérence
-services/uml_generator.py code PlantUML + rendu PNG/SVG
-tests/                    pytest (64 tests)
-```
+## 🔑 Configuration de la clé API Groq
 
-## Tests
+Copier le fichier d'exemple et renseigner votre clé :
 ```bash
-pip install pytest
-pytest -q
+cp .env.example .env
+```
+Éditer `.env` :
+```ini
+GROQ_API_KEY=gsk_votre_cle_groq_ici
+GROQ_MODEL=llama-3.3-70b-versatile
+GROQ_TEMPERATURE=0.1
+MAX_ATTEMPTS=3
 ```
 
-## Ajouter un type de diagramme
-1. Modèle Pydantic dans `models/uml_model.py`.
-2. Entrée dans `services/diagram_types.py` (prompt, exemple, statistiques).
-3. Fonction de validation dans `services/validator.py`.
-4. Constructeur PlantUML dans `services/uml_generator.py`.
+> **Sécurité** : Le fichier `.env` est exclu du contrôle de version par `.gitignore`. Ne commitez jamais votre clé API.
+
+---
+
+## 🚀 Utilisation
+
+### 1. Interface Web Interactive (Démonstration en moins de 2 minutes)
+Pour lancer l'interface Streamlit enrichie avec visualisation des artefacts, matrice de traçabilité et téléchargement :
+```bash
+streamlit run app_amelioration.py
+```
+*(L'interface initiale reste également accessible via `streamlit run app.py`).*
+
+### 2. Exécution des Tests Automatiques
+L'ensemble de la suite de tests unitaires et d'intégration (sans appel réseau ni consommation de crédits) se lance en une seule commande :
+```bash
+pytest
+```
+Ou pour exécuter spécifiquement la suite d'amélioration :
+```bash
+pytest tests/test_amelioration.py -v
+```
+
+### 3. Lancement de la Campagne d'Expérimentation et d'Évaluation (T10)
+Pour comparer les conditions **C1** (simple), **C2** (structuré 1 passe) et **C3** (complet avec boucle de correction) :
+```bash
+# Exécution réelle (nécessite la clé API configurée dans .env) :
+python3 -m src.evaluation.run_experiments
+
+# Exécution en mode simulation (sans consommer de tokens API) :
+python3 -m src.evaluation.run_experiments --mock
+```
+Les mesures sont automatiquement consolidées dans `runs/results.csv` et synthétisées dans `runs/synthese.md`.
+
+---
+
+## 📁 Arborescence du Projet
+
+```
+Text2ULM/
+├── requirements/           # Jeux d'exigences formelles (JSON avec IDs EF1, EF2...)
+│   ├── bibliotheque.json   # Cas principal : gestion de bibliothèque universitaire
+│   └── cas/                # 4 cas variés (ecommerce, hopital, covoiturage, cours_en_ligne)
+├── schemas/                # Métamodèles JSON Schema Draft 2020-12
+│   ├── class_model.schema.json
+│   └── sequence_model.schema.json
+├── prompts/                # Prompts système versionnés (v1)
+│   ├── class_model.v1.md
+│   └── sequence_model.v1.md
+├── templates/              # Gabarits déterministes Jinja2
+│   ├── plantuml_class.puml.jinja2
+│   ├── plantuml_sequence.puml.jinja2
+│   ├── sql_ddl.sql.jinja2
+│   └── java_class.java.jinja2
+├── references/             # Modèles de référence validés pour le calcul de PRF1
+│   ├── bibliotheque_class_reference.json
+│   └── bibliotheque_sequence_reference.json
+├── src/                    # Code source modulaire
+│   ├── llm/                # Client Grok et journalisation systématique dans runs/
+│   ├── validation/         # Validation JSON Schema, boucle de feedback et contrôles sémantiques
+│   ├── generators/         # Moteurs déterministes PlantUML, SQL DDL et Java
+│   ├── checks/             # Vérifications objectives (SQLite en mémoire, javac, plantuml)
+│   └── evaluation/         # Moteur de comparaison C1/C2/C3 et métriques de benchmark
+├── model_types/            # Architecture extensible à base de descripteurs modulaires
+│   ├── class/              # Descripteur complet diagramme de classes
+│   ├── sequence/           # Descripteur complet diagramme de séquence
+│   └── usecase/            # Squelette (stub) démontrant l'extensibilité
+├── tests/                  # Suite de tests automatisés pytest
+│   └── test_amelioration.py
+├── runs/                   # Journaux complets d'exécution et résultats CSV/MD
+├── AUDIT.md                # Audit critique initial du prototype existant
+├── REPORT.md               # Rapport scientifique complet pour le mémoire/chapitre
+└── app_amelioration.py     # Interface utilisateur Streamlit
+```
