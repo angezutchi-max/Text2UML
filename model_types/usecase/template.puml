@@ -1,0 +1,25 @@
+@startuml
+' Squelette de gabarit PlantUML pour les cas d'utilisation
+left to right direction
+
+{% for actor in actors %}
+actor "{{ actor.name }}" as {{ actor.name }}
+{% endfor %}
+
+package "{{ title | default('Système') }}" {
+{% for uc in use_cases %}
+    usecase "{{ uc.name }}" as ({{ uc.name }})
+{% endfor %}
+}
+
+{% for rel in relations %}
+{% if rel.type == 'include' %}
+({{ rel.source_element }}) ..> ({{ rel.target_element }}) : <<include>>
+{% elif rel.type == 'extend' %}
+({{ rel.source_element }}) ..> ({{ rel.target_element }}) : <<extend>>
+{% else %}
+{{ rel.source_element }} --> ({{ rel.target_element }})
+{% endif %}
+{% endfor %}
+
+@enduml

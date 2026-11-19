@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "UseCaseModelSchemaStub",
+  "description": "Squelette (stub) de métamodèle pour diagramme de cas d'utilisation",
+  "type": "object",
+  "required": ["actors", "use_cases", "relations"],
+  "properties": {
+    "title": { "type": "string" },
+    "actors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "source"],
+        "properties": {
+          "name": { "type": "string" },
+          "kind": { "type": "string", "enum": ["human", "system"], "default": "human" },
+          "source": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+        }
+      }
+    },
+    "use_cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "source"],
+        "properties": {
+          "name": { "type": "string" },
+          "source": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+        }
+      }
+    },
+    "relations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "source_element", "target_element", "source"],
+        "properties": {
+          "type": { "type": "string", "enum": ["association", "include", "extend", "generalization"] },
+          "source_element": { "type": "string" },
+          "target_element": { "type": "string" },
+          "source": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SequenceModelSchema",
+  "description": "Métamodèle JSON Schema Draft 2020-12 pour le diagramme de séquence avec traçabilité des exigences",
+  "type": "object",
+  "required": ["participants", "messages"],
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Titre du diagramme de séquence"
+    },
+    "participants": {
+      "type": "array",
+      "description": "Liste des participants / acteurs du diagramme",
+      "items": {
+        "type": "object",
+        "required": ["name", "source"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Nom du participant"
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["actor", "boundary", "control", "entity", "database", "participant", "queue"],
+            "default": "participant"
+          },
+          "source": {
+            "type": "array",
+            "items": { "type": "string" },
+            "minItems": 1,
+            "description": "Identifiants des exigences sources"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "messages": {
+      "type": "array",
+      "description": "Liste ordonnée des messages échangés",
+      "items": {
+        "type": "object",
+        "required": ["ordre", "emetteur", "recepteur", "libelle", "source"],
+        "properties": {
+          "ordre": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Numéro d'ordre chronologique du message"
+          },
+          "emetteur": {
+            "type": "string",
+            "description": "Participant qui émet le message"
+          },
+          "recepteur": {
+            "type": "string",
+            "description": "Participant qui reçoit le message"
+          },
+          "libelle": {
+            "type": "string",
+            "description": "Contenu ou libellé du message / appel d'opération"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["sync", "async", "return"],
+            "default": "sync"
+          },
+          "source": {
+            "type": "array",
+            "items": { "type": "string" },
+            "minItems": 1,
+            "description": "Identifiants des exigences sources"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "fragments": {
+      "type": "array",
+      "description": "Fragments combinés optionnels (alt, opt, loop)",
+      "items": {
+        "type": "object",
+        "required": ["type", "condition", "source"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["alt", "opt", "loop"]
+          },
+          "condition": {
+            "type": "string",
+            "description": "Condition de garde du fragment"
+          },
+          "messages_ordres": {
+            "type": "array",
+            "items": { "type": "integer" },
+            "description": "Numéros d'ordre des messages inclus dans ce fragment"
+          },
+          "source": {
+            "type": "array",
+            "items": { "type": "string" },
+            "minItems": 1,
+            "description": "Identifiants des exigences sources"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}
