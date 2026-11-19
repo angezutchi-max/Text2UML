@@ -1,0 +1,22 @@
+[
+  {
+    "id": "COV1",
+    "texte": "Un conducteur publie un trajet de covoiturage en précisant le lieu de départ, la destination, la date et le nombre de places.",
+    "statut": "à relire par les humains"
+  },
+  {
+    "id": "COV2",
+    "texte": "Un passager réserve une ou plusieurs places sur un trajet proposé par un conducteur.",
+    "statut": "à relire par les humains"
+  },
+  {
+    "id": "COV3",
+    "texte": "Le passager et le conducteur peuvent s'attribuer mutuellement une note et un avis après la fin du trajet.",
+    "statut": "à relire par les humains"
+  },
+  {
+    "id": "COV4",
+    "texte": "Le nombre de places réservées ne doit jamais excéder le nombre de places disponibles sur le véhicule.",
+    "statut": "à relire par les humains"
+  }
+]

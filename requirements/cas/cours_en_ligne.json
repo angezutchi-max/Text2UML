@@ -1,0 +1,17 @@
+[
+  {
+    "id": "CEL1",
+    "texte": "L'utilisateur interagit avec des trucs d'apprentissage et clique sur valider pour avancer.",
+    "statut": "à relire par les humains"
+  },
+  {
+    "id": "CEL2",
+    "texte": "Un enseignant dépose des documents ou vidéos dans des espaces sans type défini.",
+    "statut": "à relire par les humains"
+  },
+  {
+    "id": "CEL3",
+    "texte": "Une évaluation donne parfois une note ou un badge selon des conditions non précisées.",
+    "statut": "à relire par les humains"
+  }
+]

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "HOP1",
+    "texte": "Un patient peut prendre un rendez-vous médical auprès d'un médecin spécialiste selon ses créneaux disponibles.",
+    "statut": "à relire par les humains"
+  },
+  {
+    "id": "HOP2",
+    "texte": "Le médecin enregistre le compte-rendu de consultation et prescrit une ordonnance associée au dossier médical.",
+    "statut": "à relire par les humains"
+  },
+  {
+    "id": "HOP3",
+    "texte": "L'infirmier administre les soins programmés et consigne les constantes vitales du patient hospitalisé.",
+    "statut": "à relire par les humains"
+  },
+  {
+    "id": "HOP4",
+    "texte": "Un rendez-vous ne peut pas être fixé si le médecin est déjà indisponible sur ce créneau.",
+    "statut": "à relire par les humains"
+  }
+]

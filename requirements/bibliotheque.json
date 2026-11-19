@@ -1,0 +1,34 @@
+[
+  {
+    "id": "EF1",
+    "texte": "Un adhérent peut rechercher un ouvrage par titre, auteur ou ISBN."
+  },
+  {
+    "id": "EF2",
+    "texte": "Un adhérent peut emprunter un exemplaire disponible ; la durée d'emprunt dépend du type d'adhérent."
+  },
+  {
+    "id": "EF3",
+    "texte": "Un adhérent peut réserver un ouvrage dont tous les exemplaires sont empruntés."
+  },
+  {
+    "id": "EF4",
+    "texte": "Lors du retour, le système calcule d'éventuelles pénalités de retard et met à jour la disponibilité."
+  },
+  {
+    "id": "EF5",
+    "texte": "Un bibliothécaire peut enregistrer de nouveaux exemplaires et retirer un exemplaire endommagé."
+  },
+  {
+    "id": "RM1",
+    "texte": "Un adhérent ne peut pas emprunter s'il a des pénalités non soldées."
+  },
+  {
+    "id": "RM2",
+    "texte": "Un exemplaire ne peut être emprunté que s'il est à l'état « disponible »."
+  },
+  {
+    "id": "RM3",
+    "texte": "Une réservation expire après un délai paramétrable si l'adhérent ne retire pas l'ouvrage."
+  }
+]
