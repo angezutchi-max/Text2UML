@@ -1,0 +1,78 @@
+// ============================================================================
+// Fichier généré automatiquement depuis le modèle validé
+// Ne pas modifier manuellement
+// ============================================================================
+
+package model;
+
+import java.util.List;
+import java.util.ArrayList;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+/**
+ * Entité métier {{ cls.name }}.
+ */
+public class {{ cls.name }}{% if cls.parent %} extends {{ cls.parent }}{% endif %}{% if cls.interfaces %} implements {{ cls.interfaces | join(', ') }}{% endif %} {
+
+    // Identifiant technique unique
+    private Long id;
+
+{% for attr in cls.attributes %}
+    private {{ attr.java_type }} {{ attr.name }};
+{% endfor %}
+
+{% for rel in cls.to_many_relations %}
+    private List<{{ rel.target_class }}> {{ rel.field_name }} = new ArrayList<>();
+{% endfor %}
+{% for rel in cls.to_one_relations %}
+    private {{ rel.target_class }} {{ rel.field_name }};
+{% endfor %}
+
+    /**
+     * Constructeur par défaut.
+     */
+    public {{ cls.name }}() {
+    }
+
+    // --- Getters et Setters ---
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+{% for attr in cls.attributes %}
+    public {{ attr.java_type }} get{{ attr.capitalized_name }}() {
+        return {{ attr.name }};
+    }
+
+    public void set{{ attr.capitalized_name }}({{ attr.java_type }} {{ attr.name }}) {
+        this.{{ attr.name }} = {{ attr.name }};
+    }
+
+{% endfor %}
+{% for rel in cls.to_many_relations %}
+    public List<{{ rel.target_class }}> get{{ rel.capitalized_field_name }}() {
+        return {{ rel.field_name }};
+    }
+
+    public void set{{ rel.capitalized_field_name }}(List<{{ rel.target_class }}> {{ rel.field_name }}) {
+        this.{{ rel.field_name }} = {{ rel.field_name }};
+    }
+
+{% endfor %}
+{% for rel in cls.to_one_relations %}
+    public {{ rel.target_class }} get{{ rel.capitalized_field_name }}() {
+        return {{ rel.field_name }};
+    }
+
+    public void set{{ rel.capitalized_field_name }}({{ rel.target_class }} {{ rel.field_name }}) {
+        this.{{ rel.field_name }} = {{ rel.field_name }};
+    }
+
+{% endfor %}
+}

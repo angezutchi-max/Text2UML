@@ -1,0 +1,39 @@
+-- ============================================================================
+-- Schéma SQL (DDL) généré de façon déterministe
+-- Correspondance des types UML vers SQLite / SQL standard :
+--   - int, integer, long        -> INTEGER
+--   - float, double             -> REAL
+--   - bool, boolean             -> INTEGER (0 ou 1)
+--   - string, text, date, time  -> TEXT
+--   - autre / clé étrangère     -> INTEGER
+-- ============================================================================
+
+PRAGMA foreign_keys = ON;
+
+{% for table in tables %}
+-- Table : {{ table.name }}
+CREATE TABLE IF NOT EXISTS {{ table.name }} (
+    id INTEGER PRIMARY KEY AUTOINCREMENT{% if table.columns %},{% endif %}
+{% for col in table.columns %}
+    {{ col.name }} {{ col.type }}{% if col.not_null %} NOT NULL{% endif %}{% if not loop.last or table.foreign_keys %},{% endif %}
+{% endfor %}
+{% for fk in table.foreign_keys %}
+    FOREIGN KEY ({{ fk.column }}) REFERENCES {{ fk.target_table }}(id) ON DELETE CASCADE{% if not loop.last %},{% endif %}
+{% endfor %}
+);
+
+{% endfor %}
+
+-- ============================================================================
+-- Tables de jointure pour les relations plusieurs-à-plusieurs (N..N)
+-- ============================================================================
+{% for jt in join_tables %}
+CREATE TABLE IF NOT EXISTS {{ jt.name }} (
+    {{ jt.col1 }} INTEGER NOT NULL,
+    {{ jt.col2 }} INTEGER NOT NULL,
+    PRIMARY KEY ({{ jt.col1 }}, {{ jt.col2 }}),
+    FOREIGN KEY ({{ jt.col1 }}) REFERENCES {{ jt.table1 }}(id) ON DELETE CASCADE,
+    FOREIGN KEY ({{ jt.col2 }}) REFERENCES {{ jt.table2 }}(id) ON DELETE CASCADE
+);
+
+{% endfor %}

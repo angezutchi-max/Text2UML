@@ -1,0 +1,58 @@
+@startuml
+' Diagramme de classes généré de façon déterministe
+skinparam classAttributeIconSize 0
+skinparam monochrome false
+skinparam roundcorner 5
+
+{% for cls in classes %}
+{% if cls.kind == 'enumeration' %}
+enum {{ cls.name }} {
+{% for attr in cls.attributes %}
+    {{ attr.name }}
+{% endfor %}
+}
+{% elif cls.kind == 'interface' %}
+interface {{ cls.name }} {
+{% for attr in cls.attributes %}
+    {field} +{{ attr.name }}: {{ attr.type }}
+{% endfor %}
+{% for meth in cls.methods %}
+    {method} +{{ meth.name }}()
+{% endfor %}
+}
+{% elif cls.kind == 'abstract' %}
+abstract class {{ cls.name }} {
+{% for attr in cls.attributes %}
+    {field} #{{ attr.name }}: {{ attr.type }}
+{% endfor %}
+{% for meth in cls.methods %}
+    {method} +{{ meth.name }}()
+{% endfor %}
+}
+{% else %}
+class {{ cls.name }} {
+{% for attr in cls.attributes %}
+    {field} -{{ attr.name }}: {{ attr.type }}
+{% endfor %}
+{% for meth in cls.methods %}
+    {method} +{{ meth.name }}()
+{% endfor %}
+}
+{% endif %}
+{% endfor %}
+
+{% for rel in relations %}
+{% if rel.type in ['inheritance', 'héritage'] %}
+{{ rel.target_class }} <|-- {{ rel.source_class }}
+{% elif rel.type in ['realization', 'réalisation'] %}
+{{ rel.target_class }} <|.. {{ rel.source_class }}
+{% elif rel.type == 'composition' %}
+{{ rel.source_class }} *-- {% if rel.target_cardinality %}"{{ rel.target_cardinality }}" {% endif %}{{ rel.target_class }}{% if rel.name %} : {{ rel.name }}{% endif %}
+{% elif rel.type in ['aggregation', 'agrégation'] %}
+{{ rel.source_class }} o-- {% if rel.target_cardinality %}"{{ rel.target_cardinality }}" {% endif %}{{ rel.target_class }}{% if rel.name %} : {{ rel.name }}{% endif %}
+{% else %}
+{{ rel.source_class }} {% if rel.source_cardinality %}"{{ rel.source_cardinality }}" {% endif %}--> {% if rel.target_cardinality %}"{{ rel.target_cardinality }}" {% endif %}{{ rel.target_class }}{% if rel.name %} : {{ rel.name }}{% endif %}
+{% endif %}
+{% endfor %}
+
+@enduml

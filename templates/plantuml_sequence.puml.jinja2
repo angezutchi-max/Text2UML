@@ -1,0 +1,39 @@
+@startuml
+' Diagramme de séquence généré de façon déterministe
+autonumber
+
+{% for part in participants %}
+{% if part.kind == 'actor' %}
+actor "{{ part.name }}" as {{ part.name }}
+{% elif part.kind == 'database' %}
+database "{{ part.name }}" as {{ part.name }}
+{% elif part.kind == 'boundary' %}
+boundary "{{ part.name }}" as {{ part.name }}
+{% elif part.kind == 'control' %}
+control "{{ part.name }}" as {{ part.name }}
+{% elif part.kind == 'entity' %}
+entity "{{ part.name }}" as {{ part.name }}
+{% else %}
+participant "{{ part.name }}" as {{ part.name }}
+{% endif %}
+{% endfor %}
+
+{% for msg in messages %}
+{% if msg.type == 'return' %}
+{{ msg.emetteur }} --> {{ msg.recepteur }} : {{ msg.libelle }}
+{% elif msg.type == 'async' %}
+{{ msg.emetteur }} ->> {{ msg.recepteur }} : {{ msg.libelle }}
+{% else %}
+{{ msg.emetteur }} -> {{ msg.recepteur }} : {{ msg.libelle }}
+{% endif %}
+{% endfor %}
+
+{% for frag in fragments %}
+{{ frag.type }} {{ frag.condition }}
+    ' Fragment couvrant les messages référencés
+{% endfor %}
+{% if fragments %}
+end
+{% endif %}
+
+@enduml
