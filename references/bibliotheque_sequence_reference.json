@@ -1,0 +1,76 @@
+{
+  "title": "Séquence de Référence - Emprunter un exemplaire disponible",
+  "statut": "proposition à valider par les humains avant utilisation",
+  "participants": [
+    { "name": "Adherent", "kind": "actor", "source": ["EF2"] },
+    { "name": "SystemeGestion", "kind": "boundary", "source": ["EF2"] },
+    { "name": "GestionnaireEmprunt", "kind": "control", "source": ["EF2", "RM1"] },
+    { "name": "Catalogue", "kind": "database", "source": ["EF2", "RM2"] }
+  ],
+  "messages": [
+    {
+      "ordre": 1,
+      "emetteur": "Adherent",
+      "recepteur": "SystemeGestion",
+      "libelle": "demanderEmprunt(idAdherent, coteExemplaire)",
+      "type": "sync",
+      "source": ["EF2"]
+    },
+    {
+      "ordre": 2,
+      "emetteur": "SystemeGestion",
+      "recepteur": "GestionnaireEmprunt",
+      "libelle": "verifierEligibilite(idAdherent)",
+      "type": "sync",
+      "source": ["RM1"]
+    },
+    {
+      "ordre": 3,
+      "emetteur": "GestionnaireEmprunt",
+      "recepteur": "Catalogue",
+      "libelle": "verifierDisponibilite(coteExemplaire)",
+      "type": "sync",
+      "source": ["RM2"]
+    },
+    {
+      "ordre": 4,
+      "emetteur": "Catalogue",
+      "recepteur": "GestionnaireEmprunt",
+      "libelle": "statutDisponible: true",
+      "type": "return",
+      "source": ["RM2"]
+    },
+    {
+      "ordre": 5,
+      "emetteur": "GestionnaireEmprunt",
+      "recepteur": "Catalogue",
+      "libelle": "creerEmprunt(idAdherent, coteExemplaire)",
+      "type": "sync",
+      "source": ["EF2"]
+    },
+    {
+      "ordre": 6,
+      "emetteur": "GestionnaireEmprunt",
+      "recepteur": "SystemeGestion",
+      "libelle": "confirmationEmprunt",
+      "type": "return",
+      "source": ["EF2"]
+    },
+    {
+      "ordre": 7,
+      "emetteur": "SystemeGestion",
+      "recepteur": "Adherent",
+      "libelle": "afficherRecuEmprunt()",
+      "type": "return",
+      "source": ["EF2"]
+    }
+  ],
+  "fragments": [
+    {
+      "type": "opt",
+      "condition": "exemplaire est disponible et pénalités soldées",
+      "messages_ordres": [5, 6, 7],
+      "source": ["RM1", "RM2", "EF2"]
+    }
+  ]
+}

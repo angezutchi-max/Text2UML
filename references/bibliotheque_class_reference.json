@@ -1,0 +1,139 @@
+{
+  "title": "Modèle de Référence - Bibliothèque Universitaire",
+  "statut": "proposition à valider par les humains avant utilisation",
+  "classes": [
+    {
+      "name": "Ouvrage",
+      "kind": "class",
+      "attributes": [
+        { "name": "titre", "type": "string", "source": ["EF1"] },
+        { "name": "auteur", "type": "string", "source": ["EF1"] },
+        { "name": "isbn", "type": "string", "source": ["EF1"] }
+      ],
+      "source": ["EF1", "EF3"]
+    },
+    {
+      "name": "Exemplaire",
+      "kind": "class",
+      "attributes": [
+        { "name": "cote", "type": "string", "source": ["EF2", "EF5"] },
+        { "name": "etat", "type": "string", "source": ["EF2", "RM2", "EF5"] },
+        { "name": "disponible", "type": "bool", "source": ["EF2", "RM2", "EF4"] }
+      ],
+      "source": ["EF2", "EF4", "EF5", "RM2"]
+    },
+    {
+      "name": "Adherent",
+      "kind": "class",
+      "attributes": [
+        { "name": "nom", "type": "string", "source": ["EF1", "EF2"] },
+        { "name": "typeAdherent", "type": "string", "source": ["EF2"] },
+        { "name": "penalitesSoldees", "type": "bool", "source": ["RM1", "EF4"] }
+      ],
+      "source": ["EF1", "EF2", "EF3", "RM1"]
+    },
+    {
+      "name": "Emprunt",
+      "kind": "class",
+      "attributes": [
+        { "name": "dateDebut", "type": "date", "source": ["EF2"] },
+        { "name": "dateRetourPrevue", "type": "date", "source": ["EF2"] },
+        { "name": "dateRetourEffective", "type": "date", "source": ["EF4"] }
+      ],
+      "source": ["EF2", "EF4", "RM1"]
+    },
+    {
+      "name": "Reservation",
+      "kind": "class",
+      "attributes": [
+        { "name": "dateReservation", "type": "date", "source": ["EF3"] },
+        { "name": "delaiExpiration", "type": "int", "source": ["RM3"] },
+        { "name": "active", "type": "bool", "source": ["EF3", "RM3"] }
+      ],
+      "source": ["EF3", "RM3"]
+    },
+    {
+      "name": "Penalite",
+      "kind": "class",
+      "attributes": [
+        { "name": "montant", "type": "float", "source": ["EF4"] },
+        { "name": "estPayee", "type": "bool", "source": ["EF4", "RM1"] }
+      ],
+      "source": ["EF4", "RM1"]
+    },
+    {
+      "name": "Bibliothecaire",
+      "kind": "class",
+      "attributes": [
+        { "name": "matricule", "type": "string", "source": ["EF5"] },
+        { "name": "nom", "type": "string", "source": ["EF5"] }
+      ],
+      "source": ["EF5"]
+    }
+  ],
+  "relations": [
+    {
+      "type": "composition",
+      "source_class": "Ouvrage",
+      "target_class": "Exemplaire",
+      "source_cardinality": "1",
+      "target_cardinality": "1..*",
+      "name": "comprend",
+      "source": ["EF1", "EF5"]
+    },
+    {
+      "type": "association",
+      "source_class": "Adherent",
+      "target_class": "Emprunt",
+      "source_cardinality": "1",
+      "target_cardinality": "0..*",
+      "name": "effectue",
+      "source": ["EF2"]
+    },
+    {
+      "type": "association",
+      "source_class": "Emprunt",
+      "target_class": "Exemplaire",
+      "source_cardinality": "0..*",
+      "target_cardinality": "1",
+      "name": "concerne",
+      "source": ["EF2"]
+    },
+    {
+      "type": "association",
+      "source_class": "Adherent",
+      "target_class": "Reservation",
+      "source_cardinality": "1",
+      "target_cardinality": "0..*",
+      "name": "pose",
+      "source": ["EF3"]
+    },
+    {
+      "type": "association",
+      "source_class": "Reservation",
+      "target_class": "Ouvrage",
+      "source_cardinality": "0..*",
+      "target_cardinality": "1",
+      "name": "porte_sur",
+      "source": ["EF3"]
+    },
+    {
+      "type": "association",
+      "source_class": "Emprunt",
+      "target_class": "Penalite",
+      "source_cardinality": "1",
+      "target_cardinality": "0..1",
+      "name": "engendre",
+      "source": ["EF4"]
+    },
+    {
+      "type": "association",
+      "source_class": "Bibliothecaire",
+      "target_class": "Exemplaire",
+      "source_cardinality": "1",
+      "target_cardinality": "0..*",
+      "name": "gere",
+      "source": ["EF5"]
+    }
+  ]
+}
