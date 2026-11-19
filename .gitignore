@@ -1,0 +1,27 @@
+# Environnement virtuel et cache Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Clés et variables locales
+.env
+.env.local
+
+# Fichiers d'exécution volumineux
+runs/*
+!runs/.gitkeep
+outputs/*
+!outputs/.gitkeep
+tests/_outputs/
+
+# IDE et OS
+.vscode/
+.idea/
+.DS_Store
+*.swp
