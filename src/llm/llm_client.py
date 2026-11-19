@@ -76,11 +76,7 @@ def _appeler_api_grok_rest(messages: List[Dict[str, str]], temperature: float) -
     if not api_key:
         raise RuntimeError("GROQ_API_KEY manquante. Renseignez-la dans .env")
 
-    # Correction automatique si un nom de modèle invalide (ex: 'openai/gpt-oss-20b') est configuré
     modele = config.GROQ_MODEL
-    if "gpt" in modele.lower() or "openai" in modele.lower() or "/" in modele:
-        modele = "llama-3.3-70b-versatile"
-
     url = "https://api.groq.com/openai/v1/chat/completions"
     payload = {
         "model": modele,
@@ -118,28 +114,19 @@ def _appeler_api_grok_rest(messages: List[Dict[str, str]], temperature: float) -
                 err_msg = body_raw
             dernier_err_msg = err_msg
 
-            # Cas 429 : Limite de taux atteinte
+            # Cas 429 : Limite de taux atteinte -> temporisation et réessai
             if err.code == 429:
                 if tentative < max_retries:
-                    # En cas de 429 sur 70b, basculer sur llama-3.1-8b-instant (quota TPM beaucoup plus généreux)
-                    if payload["model"] != "llama-3.1-8b-instant":
-                        payload["model"] = "llama-3.1-8b-instant"
-                    délai = 2 * tentative + 1
-                    time.sleep(délai)
+                    delai = 3 * tentative + 1
+                    logger.warning(f"Limite 429 atteinte sur {modele}, attente de {delai}s avant réessai ({tentative}/{max_retries})...")
+                    time.sleep(delai)
                     continue
                 else:
                     raise RuntimeError(
-                        f"Limite de requêtes Groq atteinte (HTTP 429 : Too Many Requests).\n"
+                        f"Limite de requêtes Groq temporairement atteinte (HTTP 429 : Too Many Requests).\n"
                         f"Détail : {err_msg}\n"
-                        "Conseil : basculez sur le modèle 'llama-3.1-8b-instant' dans .env ou réessayez dans quelques secondes."
+                        "Veuillez patienter 10 à 20 secondes avant de relancer votre génération."
                     )
-            # Cas 404 / 400 sur modèle inexistant
-            elif err.code in (400, 404) and "model" in err_msg.lower():
-                if payload["model"] != "llama-3.1-8b-instant" and tentative < max_retries:
-                    payload["model"] = "llama-3.1-8b-instant"
-                    time.sleep(1)
-                    continue
-                raise RuntimeError(f"Erreur modèle Groq (HTTP {err.code}) : {err_msg}")
             else:
                 raise RuntimeError(f"Erreur API Groq (HTTP {err.code}) : {err_msg}")
 
