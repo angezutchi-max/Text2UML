@@ -1,6 +1,7 @@
 """Client LLM (Grok) et gestion de la journalisation des runs.
 
 Appelle l'API Grok (via le SDK officiel groq ou via l'API REST directe),
+gère automatiquement les réessais en cas de limite de débit (HTTP 429),
 et journalise systématiquement chaque appel dans l'arborescence :
 runs/<date>/<id_cas>/<condition>/run_<n>/
 """
@@ -20,13 +21,20 @@ import config
 
 logger = logging.getLogger(__name__)
 
+# Modèles officiellement disponibles sur Groq
+MODELES_GROQ_VALIDES = [
+    "llama-3.3-70b-versatile",
+    "llama-3.1-8b-instant",
+    "mixtral-8x7b-32768",
+    "gemma2-9b-it",
+]
+
 
 def charger_prompt_systeme(type_modele: str, version: str = "v1") -> str:
     """Charge le prompt système versionné depuis prompts/."""
     nom_fichier = f"{type_modele}_model.{version}.md"
     chemin = config.PROMPTS_DIR / nom_fichier
     if not chemin.exists():
-        # Fallback si nom raccourci (ex: 'class' -> 'class_model.v1.md')
         if type_modele in ("class", "classes"):
             chemin = config.PROMPTS_DIR / f"class_model.{version}.md"
         elif type_modele in ("sequence", "sequences"):
@@ -63,50 +71,83 @@ def formater_exigences_prompt(exigences: Union[List[Dict[str, Any]], str, Path])
 
 
 def _appeler_api_grok_rest(messages: List[Dict[str, str]], temperature: float) -> str:
-    """Appel direct de secours à l'API REST de Grok via urllib (sans dépendance externe)."""
+    """Appel direct à l'API REST de Grok avec réessais automatiques en cas de limitation (HTTP 429)."""
     api_key = config.GROQ_API_KEY
     if not api_key:
         raise RuntimeError("GROQ_API_KEY manquante. Renseignez-la dans .env")
 
+    # Correction automatique si un nom de modèle invalide (ex: 'openai/gpt-oss-20b') est configuré
+    modele = config.GROQ_MODEL
+    if "gpt" in modele.lower() or "openai" in modele.lower() or "/" in modele:
+        modele = "llama-3.3-70b-versatile"
+
     url = "https://api.groq.com/openai/v1/chat/completions"
     payload = {
-        "model": config.GROQ_MODEL,
+        "model": modele,
         "messages": messages,
         "temperature": temperature,
         "response_format": {"type": "json_object"},
-        "max_tokens": config.GROQ_MAX_TOKENS,
+        "max_tokens": min(config.GROQ_MAX_TOKENS, 4096),
     }
-    data = json.dumps(payload).encode("utf-8")
-    req = urllib.request.Request(
-        url,
-        data=data,
-        headers={
-            "Authorization": f"Bearer {api_key}",
-            "Content-Type": "application/json",
-            "User-Agent": "Text2UML-Master1/1.0",
-        },
-    )
-    with urllib.request.urlopen(req, timeout=config.GROQ_TIMEOUT) as resp:
-        res_json = json.loads(resp.read().decode("utf-8"))
-        return res_json["choices"][0]["message"]["content"]
+
+    max_retries = 3
+    dernier_err_msg = ""
+
+    for tentative in range(1, max_retries + 1):
+        data = json.dumps(payload).encode("utf-8")
+        req = urllib.request.Request(
+            url,
+            data=data,
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json",
+                "User-Agent": "Text2UML-Master1/1.0",
+            },
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=config.GROQ_TIMEOUT) as resp:
+                res_json = json.loads(resp.read().decode("utf-8"))
+                return res_json["choices"][0]["message"]["content"]
+        except urllib.error.HTTPError as err:
+            body_raw = err.read().decode("utf-8", errors="replace")
+            err_msg = str(err)
+            try:
+                body_json = json.loads(body_raw)
+                err_msg = body_json.get("error", {}).get("message", body_raw)
+            except Exception:
+                err_msg = body_raw
+            dernier_err_msg = err_msg
+
+            # Cas 429 : Limite de taux atteinte
+            if err.code == 429:
+                if tentative < max_retries:
+                    # En cas de 429 sur 70b, basculer sur llama-3.1-8b-instant (quota TPM beaucoup plus généreux)
+                    if payload["model"] != "llama-3.1-8b-instant":
+                        payload["model"] = "llama-3.1-8b-instant"
+                    délai = 2 * tentative + 1
+                    time.sleep(délai)
+                    continue
+                else:
+                    raise RuntimeError(
+                        f"Limite de requêtes Groq atteinte (HTTP 429 : Too Many Requests).\n"
+                        f"Détail : {err_msg}\n"
+                        "Conseil : basculez sur le modèle 'llama-3.1-8b-instant' dans .env ou réessayez dans quelques secondes."
+                    )
+            # Cas 404 / 400 sur modèle inexistant
+            elif err.code in (400, 404) and "model" in err_msg.lower():
+                if payload["model"] != "llama-3.1-8b-instant" and tentative < max_retries:
+                    payload["model"] = "llama-3.1-8b-instant"
+                    time.sleep(1)
+                    continue
+                raise RuntimeError(f"Erreur modèle Groq (HTTP {err.code}) : {err_msg}")
+            else:
+                raise RuntimeError(f"Erreur API Groq (HTTP {err.code}) : {err_msg}")
+
+    raise RuntimeError(f"Échec de l'appel LLM après {max_retries} tentatives : {dernier_err_msg}")
 
 
 def _appeler_llm(messages: List[Dict[str, str]], temperature: float) -> str:
-    """Appelle le LLM Grok en utilisant le SDK groq ou l'API REST."""
-    try:
-        from groq import Groq
-        if config.GROQ_API_KEY:
-            client = Groq(api_key=config.GROQ_API_KEY, timeout=config.GROQ_TIMEOUT)
-            resp = client.chat.completions.create(
-                model=config.GROQ_MODEL,
-                messages=messages,
-                temperature=temperature,
-                response_format={"type": "json_object"},
-                max_tokens=config.GROQ_MAX_TOKENS,
-            )
-            return resp.choices[0].message.content or ""
-    except ImportError:
-        pass
+    """Appelle le LLM Grok avec repli robuste."""
     return _appeler_api_grok_rest(messages, temperature)
 
 
@@ -131,7 +172,6 @@ def generer_modele(
     run_dir = config.RUNS_DIR / date_str / id_cas / condition / f"run_{run_n}"
     run_dir.mkdir(parents=True, exist_ok=True)
 
-    # Chargement et composition du prompt
     prompt_sys = charger_prompt_systeme(type_modele)
     prompt_user = formater_exigences_prompt(exigences)
     if feedback_erreur:
@@ -142,7 +182,6 @@ def generer_modele(
         {"role": "user", "content": prompt_user},
     ]
 
-    # Enregistrement du prompt envoyé
     prompt_file = run_dir / "prompt_envoye.txt"
     prompt_file.write_text(f"--- SYSTEM ---\n{prompt_sys}\n\n--- USER ---\n{prompt_user}", encoding="utf-8")
 
@@ -160,11 +199,9 @@ def generer_modele(
         reponse_brute = ""
     duree = time.time() - debut
 
-    # Enregistrement de la réponse brute
     reponse_file = run_dir / "reponse_brute.txt"
     reponse_file.write_text(reponse_brute, encoding="utf-8")
 
-    # Enregistrement des métadonnées
     metadata = {
         "timestamp": datetime.now().isoformat(),
         "modele": config.GROQ_MODEL,
