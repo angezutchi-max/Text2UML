@@ -1,0 +1,86 @@
+{
+  "title": "Proposition provisoire - Cours en ligne",
+  "classes": [
+    {
+      "name": "Utilisateur",
+      "kind": "class",
+      "attributes": [],
+      "source": ["CEL1"]
+    },
+    {
+      "name": "ActiviteApprentissage",
+      "kind": "class",
+      "attributes": [
+        {"name": "validee", "type": "bool", "source": ["CEL1"]}
+      ],
+      "source": ["CEL1"]
+    },
+    {
+      "name": "Enseignant",
+      "kind": "class",
+      "attributes": [],
+      "source": ["CEL2"]
+    },
+    {
+      "name": "Espace",
+      "kind": "class",
+      "attributes": [],
+      "source": ["CEL2"]
+    },
+    {
+      "name": "Ressource",
+      "kind": "class",
+      "attributes": [
+        {"name": "type", "type": "string", "source": ["CEL2"]}
+      ],
+      "source": ["CEL2"]
+    },
+    {
+      "name": "Evaluation",
+      "kind": "class",
+      "attributes": [
+        {"name": "note", "type": "float", "source": ["CEL3"]},
+        {"name": "badgeAttribue", "type": "bool", "source": ["CEL3"]}
+      ],
+      "source": ["CEL3"]
+    }
+  ],
+  "relations": [
+    {
+      "type": "association",
+      "source_class": "Utilisateur",
+      "target_class": "ActiviteApprentissage",
+      "source_cardinality": "1",
+      "target_cardinality": "0..*",
+      "name": "effectue",
+      "source": ["CEL1"]
+    },
+    {
+      "type": "association",
+      "source_class": "Enseignant",
+      "target_class": "Espace",
+      "source_cardinality": "1",
+      "target_cardinality": "0..*",
+      "name": "depose dans",
+      "source": ["CEL2"]
+    },
+    {
+      "type": "association",
+      "source_class": "Espace",
+      "target_class": "Ressource",
+      "source_cardinality": "1",
+      "target_cardinality": "0..*",
+      "name": "contient",
+      "source": ["CEL2"]
+    },
+    {
+      "type": "association",
+      "source_class": "Utilisateur",
+      "target_class": "Evaluation",
+      "source_cardinality": "1",
+      "target_cardinality": "0..*",
+      "name": "obtient",
+      "source": ["CEL3"]
+    }
+  ]
+}

@@ -1,0 +1,173 @@
+{
+  "title": "Référence proposée - Gestion hospitalière",
+  "classes": [
+    {
+      "name": "Patient",
+      "kind": "class",
+      "attributes": [
+        {"name": "estHospitalise", "type": "bool", "source": ["HOP3"]}
+      ],
+      "source": ["HOP1", "HOP2", "HOP3"]
+    },
+    {
+      "name": "Medecin",
+      "kind": "class",
+      "attributes": [
+        {"name": "specialite", "type": "string", "source": ["HOP1"]}
+      ],
+      "source": ["HOP1", "HOP2", "HOP4"]
+    },
+    {
+      "name": "Creneau",
+      "kind": "class",
+      "attributes": [
+        {"name": "debut", "type": "datetime", "source": ["HOP1", "HOP4"]},
+        {"name": "disponible", "type": "bool", "source": ["HOP1", "HOP4"]}
+      ],
+      "source": ["HOP1", "HOP4"]
+    },
+    {
+      "name": "RendezVous",
+      "kind": "class",
+      "attributes": [
+        {"name": "dateHeure", "type": "datetime", "source": ["HOP1"]}
+      ],
+      "source": ["HOP1", "HOP4"]
+    },
+    {
+      "name": "DossierMedical",
+      "kind": "class",
+      "attributes": [],
+      "source": ["HOP2"]
+    },
+    {
+      "name": "Consultation",
+      "kind": "class",
+      "attributes": [
+        {"name": "compteRendu", "type": "string", "source": ["HOP2"]}
+      ],
+      "source": ["HOP2"]
+    },
+    {
+      "name": "Ordonnance",
+      "kind": "class",
+      "attributes": [],
+      "source": ["HOP2"]
+    },
+    {
+      "name": "Infirmier",
+      "kind": "class",
+      "attributes": [],
+      "source": ["HOP3"]
+    },
+    {
+      "name": "Soin",
+      "kind": "class",
+      "attributes": [
+        {"name": "dateHeure", "type": "datetime", "source": ["HOP3"]}
+      ],
+      "source": ["HOP3"]
+    },
+    {
+      "name": "ConstanteVitale",
+      "kind": "class",
+      "attributes": [
+        {"name": "type", "type": "string", "source": ["HOP3"]},
+        {"name": "valeur", "type": "string", "source": ["HOP3"]}
+      ],
+      "source": ["HOP3"]
+    }
+  ],
+  "relations": [
+    {
+      "type": "association",
+      "source_class": "Patient",
+      "target_class": "RendezVous",
+      "source_cardinality": "1",
+      "target_cardinality": "0..*",
+      "name": "prend",
+      "source": ["HOP1"]
+    },
+    {
+      "type": "association",
+      "source_class": "Medecin",
+      "target_class": "RendezVous",
+      "source_cardinality": "1",
+      "target_cardinality": "0..*",
+      "name": "recoit",
+      "source": ["HOP1", "HOP4"]
+    },
+    {
+      "type": "association",
+      "source_class": "RendezVous",
+      "target_class": "Creneau",
+      "source_cardinality": "1",
+      "target_cardinality": "1",
+      "name": "occupe",
+      "source": ["HOP1", "HOP4"]
+    },
+    {
+      "type": "association",
+      "source_class": "Patient",
+      "target_class": "DossierMedical",
+      "source_cardinality": "1",
+      "target_cardinality": "1",
+      "name": "possede",
+      "source": ["HOP2"]
+    },
+    {
+      "type": "association",
+      "source_class": "DossierMedical",
+      "target_class": "Consultation",
+      "source_cardinality": "1",
+      "target_cardinality": "0..*",
+      "name": "contient",
+      "source": ["HOP2"]
+    },
+    {
+      "type": "association",
+      "source_class": "Medecin",
+      "target_class": "Consultation",
+      "source_cardinality": "1",
+      "target_cardinality": "0..*",
+      "name": "enregistre",
+      "source": ["HOP2"]
+    },
+    {
+      "type": "association",
+      "source_class": "DossierMedical",
+      "target_class": "Ordonnance",
+      "source_cardinality": "1",
+      "target_cardinality": "0..*",
+      "name": "associe",
+      "source": ["HOP2"]
+    },
+    {
+      "type": "association",
+      "source_class": "Infirmier",
+      "target_class": "Soin",
+      "source_cardinality": "1",
+      "target_cardinality": "0..*",
+      "name": "administre",
+      "source": ["HOP3"]
+    },
+    {
+      "type": "association",
+      "source_class": "Patient",
+      "target_class": "Soin",
+      "source_cardinality": "1",
+      "target_cardinality": "0..*",
+      "name": "recoit",
+      "source": ["HOP3"]
+    },
+    {
+      "type": "association",
+      "source_class": "Soin",
+      "target_class": "ConstanteVitale",
+      "source_cardinality": "1",
+      "target_cardinality": "0..*",
+      "name": "consigne",
+      "source": ["HOP3"]
+    }
+  ]
+}

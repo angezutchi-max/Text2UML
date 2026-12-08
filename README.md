@@ -107,7 +107,11 @@ Pour lancer l'interface Streamlit enrichie avec visualisation des artefacts, mat
 ```bash
 streamlit run app_amelioration.py
 ```
+Pour reproduire le même modèle avec les mêmes exigences, l'interface réutilise le résultat local mémorisé. Cochez **« Forcer une nouvelle génération »** pour demander une nouvelle réponse au LLM. Le cache est enregistré sous `runs/ui_model_cache/` et est exclu de Git avec le reste de `runs/`.
 *(L'interface initiale reste également accessible via `streamlit run app.py`).*
+Si Groq renvoie une erreur `json_validate_failed`, le client récupère sa génération partielle lorsqu'elle est disponible ou retente sans mode JSON strict ; la boucle C3 vérifie ensuite le contenu et demande une correction si nécessaire.
+
+Les références proposées pour les diagrammes de classes des cinq cas sont listées dans `references/catalog.json`. Dans l'interface, le mode **Candidat LLM** génère un modèle puis le compare uniquement à une référence approuvée ; le mode **Référence humaine approuvée** rend directement cette référence, sans appel API. Les fichiers sont des brouillons : relisez et corrigez le JSON ainsi que les hypothèses, puis indiquez `status: "approved"` et le nom du relecteur (`approved_by`) dans le catalogue. Le cas de cours en ligne reste bloqué tant que ses exigences ambiguës ne sont pas clarifiées. Les scores actuels mesurent seulement l'accord structurel et ne prouvent pas la justesse métier.
 
 ### 2. Exécution des Tests Automatiques
 L'ensemble de la suite de tests unitaires et d'intégration (sans appel réseau ni consommation de crédits) se lance en une seule commande :

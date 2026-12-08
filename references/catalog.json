@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "cases": {
+    "bibliotheque": {
+      "class": {
+        "file": "bibliotheque_class_reference.json",
+        "status": "draft",
+        "approved_by": null,
+        "assumptions": [
+          "Proposition existante à relire avant de la considérer comme référence."
+        ]
+      }
+    },
+    "ecommerce": {
+      "class": {
+        "file": "ecommerce_class_reference.json",
+        "status": "draft",
+        "approved_by": null,
+        "assumptions": [
+          "Un client possède un panier unique.",
+          "La validation du panier crée une commande.",
+          "Une commande a un paiement et peut donner lieu à plusieurs expéditions."
+        ]
+      }
+    },
+    "hopital": {
+      "class": {
+        "file": "hopital_class_reference.json",
+        "status": "draft",
+        "approved_by": null,
+        "assumptions": [
+          "Un patient possède un dossier médical.",
+          "Un rendez-vous occupe un seul créneau.",
+          "Les consultations et ordonnances sont conservées dans le dossier du patient."
+        ]
+      }
+    },
+    "covoiturage": {
+      "class": {
+        "file": "covoiturage_class_reference.json",
+        "status": "draft",
+        "approved_by": null,
+        "assumptions": [
+          "Un utilisateur peut agir comme conducteur et comme passager.",
+          "Une réservation indique le nombre de places réservées.",
+          "Un avis relie un auteur et un utilisateur évalué."
+        ]
+      }
+    },
+    "cours_en_ligne": {
+      "class": {
+        "file": "cours_en_ligne_class_reference.json",
+        "status": "needs_clarification",
+        "approved_by": null,
+        "assumptions": [
+          "Cette proposition sert uniquement à illustrer l'ambiguïté du cas.",
+          "Le type des activités, la nature des espaces et les conditions de notation ou de badge ne sont pas définis."
+        ]
+      }
+    }
+  }
+}

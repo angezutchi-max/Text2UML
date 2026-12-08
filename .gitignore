@@ -25,3 +25,4 @@ tests/_outputs/
 .idea/
 .DS_Store
 *.swp
+.env

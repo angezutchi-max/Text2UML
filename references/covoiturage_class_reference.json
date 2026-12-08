@@ -1,0 +1,110 @@
+{
+  "title": "Référence proposée - Covoiturage",
+  "classes": [
+    {
+      "name": "Utilisateur",
+      "kind": "class",
+      "attributes": [],
+      "source": ["COV1", "COV2", "COV3"]
+    },
+    {
+      "name": "Conducteur",
+      "kind": "class",
+      "attributes": [],
+      "source": ["COV1"]
+    },
+    {
+      "name": "Passager",
+      "kind": "class",
+      "attributes": [],
+      "source": ["COV2", "COV3"]
+    },
+    {
+      "name": "Trajet",
+      "kind": "class",
+      "attributes": [
+        {"name": "lieuDepart", "type": "string", "source": ["COV1"]},
+        {"name": "destination", "type": "string", "source": ["COV1"]},
+        {"name": "dateHeure", "type": "datetime", "source": ["COV1"]},
+        {"name": "placesDisponibles", "type": "int", "source": ["COV1", "COV4"]}
+      ],
+      "source": ["COV1", "COV2", "COV4"]
+    },
+    {
+      "name": "Reservation",
+      "kind": "class",
+      "attributes": [
+        {"name": "nombrePlaces", "type": "int", "source": ["COV2", "COV4"]}
+      ],
+      "source": ["COV2", "COV4"]
+    },
+    {
+      "name": "Avis",
+      "kind": "class",
+      "attributes": [
+        {"name": "note", "type": "float", "source": ["COV3"]},
+        {"name": "commentaire", "type": "string", "source": ["COV3"]}
+      ],
+      "source": ["COV3"]
+    }
+  ],
+  "relations": [
+    {
+      "type": "inheritance",
+      "source_class": "Conducteur",
+      "target_class": "Utilisateur",
+      "source": ["COV1"]
+    },
+    {
+      "type": "inheritance",
+      "source_class": "Passager",
+      "target_class": "Utilisateur",
+      "source": ["COV2", "COV3"]
+    },
+    {
+      "type": "association",
+      "source_class": "Conducteur",
+      "target_class": "Trajet",
+      "source_cardinality": "1",
+      "target_cardinality": "0..*",
+      "name": "publie",
+      "source": ["COV1"]
+    },
+    {
+      "type": "association",
+      "source_class": "Passager",
+      "target_class": "Reservation",
+      "source_cardinality": "1",
+      "target_cardinality": "0..*",
+      "name": "effectue",
+      "source": ["COV2"]
+    },
+    {
+      "type": "association",
+      "source_class": "Trajet",
+      "target_class": "Reservation",
+      "source_cardinality": "1",
+      "target_cardinality": "0..*",
+      "name": "concerne",
+      "source": ["COV2", "COV4"]
+    },
+    {
+      "type": "association",
+      "source_class": "Utilisateur",
+      "target_class": "Avis",
+      "source_cardinality": "1",
+      "target_cardinality": "0..*",
+      "name": "redige",
+      "source": ["COV3"]
+    },
+    {
+      "type": "association",
+      "source_class": "Avis",
+      "target_class": "Utilisateur",
+      "source_cardinality": "0..*",
+      "target_cardinality": "1",
+      "name": "evalue",
+      "source": ["COV3"]
+    }
+  ]
+}

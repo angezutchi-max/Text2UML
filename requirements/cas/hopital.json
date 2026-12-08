@@ -1,22 +1,50 @@
 [
   {
     "id": "HOP1",
-    "texte": "Un patient peut prendre un rendez-vous médical auprès d'un médecin spécialiste selon ses créneaux disponibles.",
-    "statut": "à relire par les humains"
+    "texte": "Un patient prend rendez-vous auprès d'un médecin spécialiste en choisissant un créneau disponible. Le rendez-vous conserve le patient, le médecin, le créneau, le motif et son état."
   },
   {
     "id": "HOP2",
-    "texte": "Le médecin enregistre le compte-rendu de consultation et prescrit une ordonnance associée au dossier médical.",
-    "statut": "à relire par les humains"
+    "texte": "Après la consultation, le médecin enregistre un compte-rendu daté dans le dossier médical du patient et peut établir une ordonnance rattachée à cette consultation."
   },
   {
     "id": "HOP3",
-    "texte": "L'infirmier administre les soins programmés et consigne les constantes vitales du patient hospitalisé.",
-    "statut": "à relire par les humains"
+    "texte": "Pour un patient hospitalisé, l'infirmier consigne les soins programmés, leur date, leur état d'exécution et les constantes vitales mesurées pendant les soins."
   },
   {
     "id": "HOP4",
-    "texte": "Un rendez-vous ne peut pas être fixé si le médecin est déjà indisponible sur ce créneau.",
-    "statut": "à relire par les humains"
+    "texte": "Un rendez-vous ne peut pas être fixé si le médecin ou le patient possède déjà un rendez-vous confirmé qui chevauche le créneau demandé."
+  },
+  {
+    "id": "HOP5",
+    "texte": "Chaque patient possède un dossier médical unique, qui regroupe ses consultations, ordonnances, hospitalisations, soins et constantes vitales."
+  },
+  {
+    "id": "HOP6",
+    "texte": "Un médecin possède une spécialité et plusieurs créneaux de disponibilité datés. Chaque créneau appartient à un seul médecin et ne peut accueillir qu'un rendez-vous confirmé."
+  },
+  {
+    "id": "HOP7",
+    "texte": "Une consultation est associée à un patient, à son dossier médical, au médecin responsable et au rendez-vous correspondant. Elle conserve le diagnostic et le compte-rendu."
+  },
+  {
+    "id": "HOP8",
+    "texte": "Une ordonnance est émise à l'issue d'une consultation et contient une ou plusieurs lignes de prescription. Chaque ligne précise un médicament, une posologie et une durée de traitement."
+  },
+  {
+    "id": "HOP9",
+    "texte": "L'infirmier enregistre chaque soin réalisé pour un patient hospitalisé. Un soin peut comporter plusieurs mesures de constantes, chacune conservant son type, sa valeur, son unité et son horodatage."
+  },
+  {
+    "id": "HOP10",
+    "texte": "Un rendez-vous peut être confirmé, réalisé, annulé ou manqué. Une annulation conserve sa date et son motif et libère le créneau pour une nouvelle réservation."
+  },
+  {
+    "id": "HOP11",
+    "texte": "Les consultations, ordonnances et soins d'un patient restent consultables dans l'ordre chronologique à partir de son dossier médical."
+  },
+  {
+    "id": "HOP12",
+    "texte": "L'accès aux informations médicales est réservé aux professionnels autorisés et chaque consultation ou modification du dossier conserve l'identité de son auteur et la date de l'action."
   }
 ]

@@ -1,17 +1,38 @@
 [
   {
     "id": "CEL1",
-    "texte": "L'utilisateur interagit avec des trucs d'apprentissage et clique sur valider pour avancer.",
-    "statut": "à relire par les humains"
+    "texte": "Un apprenant interagit avec des activités d'apprentissage et clique sur « valider » pour avancer. Les exigences ne précisent pas si ces activités sont des quiz, des exercices, des devoirs ou plusieurs types."
   },
   {
     "id": "CEL2",
-    "texte": "Un enseignant dépose des documents ou vidéos dans des espaces sans type défini.",
-    "statut": "à relire par les humains"
+    "texte": "Un enseignant dépose des documents ou des vidéos dans des espaces pédagogiques. Le rattachement de ces espaces à un cours, un module ou un groupe n'est pas défini."
   },
   {
     "id": "CEL3",
-    "texte": "Une évaluation donne parfois une note ou un badge selon des conditions non précisées.",
-    "statut": "à relire par les humains"
+    "texte": "Une évaluation peut produire une note ou attribuer un badge, mais les critères de réussite, les barèmes et les conditions d'attribution du badge restent à préciser."
+  },
+  {
+    "id": "CEL4",
+    "texte": "Un apprenant possède un compte et peut s'inscrire à plusieurs cours en ligne. Chaque inscription conserve sa date, son état et la progression générale de l'apprenant dans le cours."
+  },
+  {
+    "id": "CEL5",
+    "texte": "Un cours possède un titre, une description et un état de publication. Un ou plusieurs enseignants peuvent contribuer à son contenu."
+  },
+  {
+    "id": "CEL6",
+    "texte": "Un cours est organisé en modules ordonnés. Un module peut référencer des activités et des ressources pédagogiques, mais la relation exacte entre les espaces décrits en CEL2 et les modules n'est pas décidée."
+  },
+  {
+    "id": "CEL7",
+    "texte": "Pour chaque inscription, le système conserve les activités déjà validées et la date de validation. La règle qui détermine si la validation débloque l'activité suivante n'est pas précisée."
+  },
+  {
+    "id": "CEL8",
+    "texte": "Une évaluation concerne un apprenant inscrit à un cours et conserve sa date et son résultat éventuel. Le lien entre une évaluation, une activité et un module reste à clarifier."
+  },
+  {
+    "id": "CEL9",
+    "texte": "Une ressource pédagogique possède un titre et un fichier ou une adresse de consultation. Les métadonnées obligatoires, les droits de téléchargement et les types exacts de ressources restent à définir."
   }
 ]

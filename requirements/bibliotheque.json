@@ -1,34 +1,54 @@
 [
   {
     "id": "EF1",
-    "texte": "Un adhérent peut rechercher un ouvrage par titre, auteur ou ISBN."
+    "texte": "Un adhérent recherche un ouvrage par titre, nom d'auteur ou ISBN. Le résultat présente les informations bibliographiques et le nombre d'exemplaires disponibles."
   },
   {
     "id": "EF2",
-    "texte": "Un adhérent peut emprunter un exemplaire disponible ; la durée d'emprunt dépend du type d'adhérent."
+    "texte": "Un adhérent emprunte un exemplaire précis. L'emprunt enregistre sa date de début, sa date de retour prévue et, au retour, sa date effective. La durée maximale dépend du type d'adhérent."
   },
   {
     "id": "EF3",
-    "texte": "Un adhérent peut réserver un ouvrage dont tous les exemplaires sont empruntés."
+    "texte": "Un adhérent peut réserver un ouvrage seulement lorsque tous ses exemplaires sont empruntés. La réservation enregistre sa date, sa position dans la file d'attente et son état."
   },
   {
     "id": "EF4",
-    "texte": "Lors du retour, le système calcule d'éventuelles pénalités de retard et met à jour la disponibilité."
+    "texte": "Au retour d'un exemplaire, le système clôture l'emprunt, remet à jour l'état de l'exemplaire et calcule une pénalité à partir du retard et du tarif en vigueur, s'il y a lieu."
   },
   {
     "id": "EF5",
-    "texte": "Un bibliothécaire peut enregistrer de nouveaux exemplaires et retirer un exemplaire endommagé."
+    "texte": "Un bibliothécaire enregistre un nouvel exemplaire rattaché à un ouvrage ou retire un exemplaire endommagé. Le retrait conserve le motif, la date et le bibliothécaire responsable."
   },
   {
     "id": "RM1",
-    "texte": "Un adhérent ne peut pas emprunter s'il a des pénalités non soldées."
+    "texte": "Un adhérent ne peut pas commencer un nouvel emprunt s'il possède au moins une pénalité non soldée."
   },
   {
     "id": "RM2",
-    "texte": "Un exemplaire ne peut être emprunté que s'il est à l'état « disponible »."
+    "texte": "Un exemplaire ne peut être emprunté que si son état est disponible et s'il n'est pas déjà associé à un emprunt en cours."
   },
   {
     "id": "RM3",
-    "texte": "Une réservation expire après un délai paramétrable si l'adhérent ne retire pas l'ouvrage."
+    "texte": "Une réservation expire après un délai paramétrable si l'adhérent ne retire pas l'ouvrage. Son expiration libère sa place dans la file d'attente."
+  },
+  {
+    "id": "EF6",
+    "texte": "Chaque adhérent possède un numéro de membre unique, un nom, des coordonnées et un type d'adhésion. Un adhérent peut effectuer plusieurs emprunts et réservations au fil du temps."
+  },
+  {
+    "id": "EF7",
+    "texte": "Chaque ouvrage possède une notice bibliographique et peut avoir plusieurs exemplaires. Chaque exemplaire possède une cote unique, un état courant et une date d'acquisition."
+  },
+  {
+    "id": "EF8",
+    "texte": "Chaque emprunt concerne exactement un adhérent et un exemplaire. Un adhérent peut avoir plusieurs emprunts successifs, mais un exemplaire ne peut avoir qu'un seul emprunt en cours."
+  },
+  {
+    "id": "EF9",
+    "texte": "Chaque réservation relie un seul adhérent à un seul ouvrage. Un adhérent peut réserver plusieurs ouvrages et un ouvrage peut avoir plusieurs réservations ordonnées par date."
+  },
+  {
+    "id": "EF10",
+    "texte": "Une pénalité est rattachée à l'emprunt qui l'a occasionnée et conserve son montant, sa date d'émission, son état de paiement et, lorsqu'elle est soldée, la date du paiement."
   }
 ]

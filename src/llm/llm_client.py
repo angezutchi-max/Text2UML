@@ -71,66 +71,102 @@ def formater_exigences_prompt(exigences: Union[List[Dict[str, Any]], str, Path])
 
 
 def _appeler_api_grok_rest(messages: List[Dict[str, str]], temperature: float) -> str:
-    """Appel direct à l'API REST de Grok avec réessais automatiques en cas de limitation (HTTP 429)."""
+    """Appelle Groq en JSON strict et retente sans cette contrainte si sa validation échoue."""
     api_key = config.GROQ_API_KEY
     if not api_key:
         raise RuntimeError("GROQ_API_KEY manquante. Renseignez-la dans .env")
 
     modele = config.GROQ_MODEL
     url = "https://api.groq.com/openai/v1/chat/completions"
-    payload = {
+    payload_base = {
         "model": modele,
         "messages": messages,
         "temperature": temperature,
-        "response_format": {"type": "json_object"},
         "max_tokens": min(config.GROQ_MAX_TOKENS, 4096),
     }
 
     max_retries = 3
-    dernier_err_msg = ""
+    for mode_json in (True, False):
+        payload = dict(payload_base)
+        if mode_json:
+            payload["response_format"] = {"type": "json_object"}
+        else:
+            logger.warning(
+                "Groq n'a pas pu valider la génération JSON pour %s; nouvel essai sans mode JSON strict.",
+                modele,
+            )
 
-    for tentative in range(1, max_retries + 1):
-        data = json.dumps(payload).encode("utf-8")
-        req = urllib.request.Request(
-            url,
-            data=data,
-            headers={
-                "Authorization": f"Bearer {api_key}",
-                "Content-Type": "application/json",
-                "User-Agent": "Text2UML-Master1/1.0",
-            },
-        )
-        try:
-            with urllib.request.urlopen(req, timeout=config.GROQ_TIMEOUT) as resp:
-                res_json = json.loads(resp.read().decode("utf-8"))
-                return res_json["choices"][0]["message"]["content"]
-        except urllib.error.HTTPError as err:
-            body_raw = err.read().decode("utf-8", errors="replace")
-            err_msg = str(err)
+        for tentative in range(1, max_retries + 1):
+            data = json.dumps(payload).encode("utf-8")
+            req = urllib.request.Request(
+                url,
+                data=data,
+                headers={
+                    "Authorization": f"Bearer {api_key}",
+                    "Content-Type": "application/json",
+                    "User-Agent": "Text2UML-Master1/1.0",
+                },
+            )
             try:
-                body_json = json.loads(body_raw)
-                err_msg = body_json.get("error", {}).get("message", body_raw)
-            except Exception:
-                err_msg = body_raw
-            dernier_err_msg = err_msg
+                with urllib.request.urlopen(req, timeout=config.GROQ_TIMEOUT) as resp:
+                    res_json = json.loads(resp.read().decode("utf-8"))
+                    return res_json["choices"][0]["message"]["content"]
+            except urllib.error.HTTPError as err:
+                body_raw = err.read().decode("utf-8", errors="replace")
+                try:
+                    body_json = json.loads(body_raw)
+                except json.JSONDecodeError:
+                    body_json = {}
+                if not isinstance(body_json, dict):
+                    body_json = {}
+                error_data = body_json.get("error", {})
+                if not isinstance(error_data, dict):
+                    error_data = {}
+                err_msg = str(error_data.get("message") or body_raw or err)
+                error_code = error_data.get("code") or body_json.get("code")
 
-            # Cas 429 : Limite de taux atteinte -> temporisation et réessai
-            if err.code == 429:
-                if tentative < max_retries:
-                    delai = 3 * tentative + 1
-                    logger.warning(f"Limite 429 atteinte sur {modele}, attente de {delai}s avant réessai ({tentative}/{max_retries})...")
-                    time.sleep(delai)
-                    continue
-                else:
+                if err.code == 429:
+                    if tentative < max_retries:
+                        delai = 3 * tentative + 1
+                        logger.warning(
+                            "Limite 429 atteinte sur %s, attente de %ss avant réessai (%s/%s)...",
+                            modele,
+                            delai,
+                            tentative,
+                            max_retries,
+                        )
+                        time.sleep(delai)
+                        continue
                     raise RuntimeError(
                         f"Limite de requêtes Groq temporairement atteinte (HTTP 429 : Too Many Requests).\n"
                         f"Détail : {err_msg}\n"
                         "Veuillez patienter 10 à 20 secondes avant de relancer votre génération."
                     )
-            else:
-                raise RuntimeError(f"Erreur API Groq (HTTP {err.code}) : {err_msg}")
 
-    raise RuntimeError(f"Échec de l'appel LLM après {max_retries} tentatives : {dernier_err_msg}")
+                json_validation_failed = (
+                    err.code == 400
+                    and (
+                        error_code == "json_validate_failed"
+                        or "Failed to validate JSON" in err_msg
+                    )
+                )
+                if mode_json and json_validation_failed:
+                    failed_generation = (
+                        error_data.get("failed_generation")
+                        or body_json.get("failed_generation")
+                    )
+                    if isinstance(failed_generation, str) and failed_generation.strip():
+                        return failed_generation
+                    break
+
+                raise RuntimeError(f"Erreur API Groq (HTTP {err.code}) : {err_msg}")
+        else:
+            raise RuntimeError(
+                f"Échec de l'appel LLM après {max_retries} tentatives en mode "
+                f"{'JSON' if mode_json else 'standard'}."
+            )
+
+    raise RuntimeError("Échec de l'appel LLM après le repli sans mode JSON strict.")
 
 
 def _appeler_llm(messages: List[Dict[str, str]], temperature: float) -> str:

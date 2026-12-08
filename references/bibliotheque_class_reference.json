@@ -1,6 +1,5 @@
 {
   "title": "Modèle de Référence - Bibliothèque Universitaire",
-  "statut": "proposition à valider par les humains avant utilisation",
   "classes": [
     {
       "name": "Ouvrage",

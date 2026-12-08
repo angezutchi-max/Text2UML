@@ -4,6 +4,8 @@ Ne réalise aucun appel réseau ni appel réel à l'API Grok (utilise des faux L
 Exécutable avec la commande : pytest tests/test_amelioration.py
 """
 import json
+import io
+import urllib.error
 import pytest
 from pathlib import Path
 
@@ -22,6 +24,107 @@ from src.generators import (
     generer_tous_artefacts,
 )
 from src.checks import verifier_sql, verifier_java, verifier_plantuml, verifier_tous_artefacts
+from src.llm.model_cache import cache_file_for_inputs, load_json_cache, save_json_cache
+from src.llm import llm_client
+
+
+def test_cache_modele_reproduit_le_resultat_et_invalide_les_entrees_modifiees(tmp_path):
+    inputs = {"prompt": "exigences ecommerce", "modele": "llama"}
+    cache_path = cache_file_for_inputs(tmp_path, inputs)
+    resultat = {"modele": {"classes": [{"name": "Commande"}]}, "iterations": 2}
+
+    assert load_json_cache(cache_path) is None
+    save_json_cache(cache_path, resultat)
+
+    assert load_json_cache(cache_path) == resultat
+    assert cache_file_for_inputs(tmp_path, inputs) == cache_path
+    assert cache_file_for_inputs(tmp_path, {**inputs, "prompt": "exigences modifiées"}) != cache_path
+
+
+def test_references_de_classes_couvrent_les_cinq_cas_et_sont_tracees():
+    racine = Path(__file__).resolve().parents[1]
+    catalogue = json.loads((racine / "references" / "catalog.json").read_text(encoding="utf-8"))
+    exigences_par_cas = {
+        "bibliotheque": racine / "requirements" / "bibliotheque.json",
+        "ecommerce": racine / "requirements" / "cas" / "ecommerce.json",
+        "hopital": racine / "requirements" / "cas" / "hopital.json",
+        "covoiturage": racine / "requirements" / "cas" / "covoiturage.json",
+        "cours_en_ligne": racine / "requirements" / "cas" / "cours_en_ligne.json",
+    }
+
+    assert set(catalogue["cases"]) == set(exigences_par_cas)
+    for id_cas, requirement_path in exigences_par_cas.items():
+        entree = catalogue["cases"][id_cas]["class"]
+        modele = json.loads((racine / "references" / entree["file"]).read_text(encoding="utf-8"))
+        valide, erreurs = validate_json_schema(modele, "class_model.schema.json")
+        assert valide, f"{id_cas}: {erreurs}"
+        assert verifier_coherence_classes(modele) == []
+
+        ids_valides = {
+            exigence["id"]
+            for exigence in json.loads(requirement_path.read_text(encoding="utf-8"))
+        }
+        sources = []
+        for classe in modele["classes"]:
+            sources.extend(classe["source"])
+            for attribut in classe["attributes"]:
+                sources.extend(attribut["source"])
+        for relation in modele["relations"]:
+            sources.extend(relation["source"])
+            assert relation["source_class"] in {c["name"] for c in modele["classes"]}
+            assert relation["target_class"] in {c["name"] for c in modele["classes"]}
+        assert sources
+        assert set(sources) <= ids_valides
+        assert entree["status"] in {"draft", "needs_clarification"}
+        assert entree["approved_by"] is None
+
+    assert catalogue["cases"]["cours_en_ligne"]["class"]["status"] == "needs_clarification"
+
+
+def test_groq_json_validation_error_retries_without_json_mode(monkeypatch):
+    class FakeResponse:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return False
+
+        def read(self):
+            return b'{"choices":[{"message":{"content":"{\\"classes\\":[],\\"relations\\":[]}"}}]}'
+
+    requetes = []
+
+    def fake_urlopen(request, timeout):
+        payload = json.loads(request.data.decode("utf-8"))
+        requetes.append(payload)
+        if len(requetes) == 1:
+            corps = json.dumps({
+                "error": {
+                    "code": "json_validate_failed",
+                    "message": "Failed to validate JSON. Please adjust your prompt.",
+                    "failed_generation": "",
+                }
+            }).encode("utf-8")
+            raise urllib.error.HTTPError(
+                request.full_url,
+                400,
+                "Bad Request",
+                {},
+                io.BytesIO(corps),
+            )
+        return FakeResponse()
+
+    monkeypatch.setattr(llm_client.config, "GROQ_API_KEY", "test-key-not-used")
+    monkeypatch.setattr(llm_client.urllib.request, "urlopen", fake_urlopen)
+
+    result = llm_client._appeler_api_grok_rest(
+        [{"role": "user", "content": "Génère un modèle JSON."}],
+        temperature=0.1,
+    )
+
+    assert json.loads(result) == {"classes": [], "relations": []}
+    assert requetes[0]["response_format"] == {"type": "json_object"}
+    assert "response_format" not in requetes[1]
 
 
 # ============================================================================ #

@@ -1,0 +1,125 @@
+{
+  "title": "Référence proposée - Commerce électronique",
+  "classes": [
+    {
+      "name": "Client",
+      "kind": "class",
+      "attributes": [],
+      "source": ["ECO1", "ECO2"]
+    },
+    {
+      "name": "Panier",
+      "kind": "class",
+      "attributes": [],
+      "source": ["ECO1"]
+    },
+    {
+      "name": "LignePanier",
+      "kind": "class",
+      "attributes": [
+        {"name": "quantite", "type": "int", "source": ["ECO1"]}
+      ],
+      "source": ["ECO1"]
+    },
+    {
+      "name": "Article",
+      "kind": "class",
+      "attributes": [
+        {"name": "quantiteDisponible", "type": "int", "source": ["ECO3"]}
+      ],
+      "source": ["ECO1", "ECO3"]
+    },
+    {
+      "name": "Commande",
+      "kind": "class",
+      "attributes": [],
+      "source": ["ECO2", "ECO4"]
+    },
+    {
+      "name": "Paiement",
+      "kind": "class",
+      "attributes": [
+        {"name": "moyen", "type": "string", "source": ["ECO2"]},
+        {"name": "statut", "type": "string", "source": ["ECO2", "ECO4"]}
+      ],
+      "source": ["ECO2", "ECO4"]
+    },
+    {
+      "name": "Expedition",
+      "kind": "class",
+      "attributes": [],
+      "source": ["ECO3", "ECO4"]
+    },
+    {
+      "name": "GestionnaireStock",
+      "kind": "class",
+      "attributes": [],
+      "source": ["ECO3"]
+    }
+  ],
+  "relations": [
+    {
+      "type": "association",
+      "source_class": "Client",
+      "target_class": "Panier",
+      "source_cardinality": "1",
+      "target_cardinality": "1",
+      "name": "possede",
+      "source": ["ECO1"]
+    },
+    {
+      "type": "composition",
+      "source_class": "Panier",
+      "target_class": "LignePanier",
+      "source_cardinality": "1",
+      "target_cardinality": "0..*",
+      "name": "contient",
+      "source": ["ECO1"]
+    },
+    {
+      "type": "association",
+      "source_class": "LignePanier",
+      "target_class": "Article",
+      "source_cardinality": "0..*",
+      "target_cardinality": "1",
+      "name": "concerne",
+      "source": ["ECO1"]
+    },
+    {
+      "type": "association",
+      "source_class": "Client",
+      "target_class": "Commande",
+      "source_cardinality": "1",
+      "target_cardinality": "0..*",
+      "name": "valide",
+      "source": ["ECO2"]
+    },
+    {
+      "type": "association",
+      "source_class": "Commande",
+      "target_class": "Paiement",
+      "source_cardinality": "1",
+      "target_cardinality": "1",
+      "name": "est reglee par",
+      "source": ["ECO2", "ECO4"]
+    },
+    {
+      "type": "association",
+      "source_class": "Commande",
+      "target_class": "Expedition",
+      "source_cardinality": "1",
+      "target_cardinality": "0..*",
+      "name": "donne lieu a",
+      "source": ["ECO3", "ECO4"]
+    },
+    {
+      "type": "association",
+      "source_class": "GestionnaireStock",
+      "target_class": "Expedition",
+      "source_cardinality": "1",
+      "target_cardinality": "0..*",
+      "name": "met a jour le stock apres",
+      "source": ["ECO3"]
+    }
+  ]
+}

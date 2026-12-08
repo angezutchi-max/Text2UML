@@ -1,22 +1,50 @@
 [
   {
     "id": "ECO1",
-    "texte": "Un client peut ajouter des articles avec une quantité choisie à son panier d'achat.",
-    "statut": "à relire par les humains"
+    "texte": "Un client possède un panier actif qui contient des lignes d'achat. Chaque ligne concerne un article du catalogue, précise une quantité strictement positive et conserve le prix unitaire affiché au moment de l'ajout."
   },
   {
     "id": "ECO2",
-    "texte": "Un client peut valider sa commande en choisissant un moyen de paiement en ligne sécurisé.",
-    "statut": "à relire par les humains"
+    "texte": "Lorsqu'il valide son panier, le client crée une commande. La commande conserve sa date, son état, son adresse de livraison et une copie du prix et de la quantité de chaque article commandé."
   },
   {
     "id": "ECO3",
-    "texte": "Le gestionnaire de stock met à jour la quantité disponible après chaque expédition de commande.",
-    "statut": "à relire par les humains"
+    "texte": "Le gestionnaire de stock enregistre les expéditions et met à jour le stock des articles expédiés. Chaque mouvement de stock conserve l'article, la quantité, la date et le motif."
   },
   {
     "id": "ECO4",
-    "texte": "Une commande ne peut être expédiée que si le paiement a été validé.",
-    "statut": "à relire par les humains"
+    "texte": "Une commande ne peut être expédiée que si son paiement a été accepté. Une commande peut être répartie en plusieurs expéditions, chacune avec une date, un numéro de suivi et un état de livraison."
+  },
+  {
+    "id": "ECO5",
+    "texte": "Chaque article possède une référence unique, un nom, une description, un prix courant, une quantité en stock et un état indiquant s'il peut être vendu."
+  },
+  {
+    "id": "ECO6",
+    "texte": "Un panier appartient à un seul client et peut contenir plusieurs lignes. Chaque ligne référence un seul article ; un même article ne figure qu'une fois dans un panier, sa quantité étant modifiée sur cette ligne."
+  },
+  {
+    "id": "ECO7",
+    "texte": "Une commande appartient à un seul client et contient une ou plusieurs lignes de commande. Chaque ligne conserve l'article, la quantité et le prix unitaire appliqué afin que les modifications ultérieures du catalogue ne changent pas la commande."
+  },
+  {
+    "id": "ECO8",
+    "texte": "Chaque commande possède un enregistrement de paiement indiquant le moyen utilisé, le montant, la date et un état parmi en attente, accepté, refusé ou remboursé. Un paiement refusé ne permet pas l'expédition."
+  },
+  {
+    "id": "ECO9",
+    "texte": "Chaque expédition appartient à une commande et contient une ou plusieurs lignes expédiées avec la quantité envoyée pour chaque article. Le total expédié pour une ligne ne peut pas dépasser la quantité commandée."
+  },
+  {
+    "id": "ECO10",
+    "texte": "À la validation d'une commande, le système vérifie et réserve le stock de toutes ses lignes de façon atomique. Si une quantité manque, la commande n'est pas confirmée et aucune quantité partielle ne reste réservée."
+  },
+  {
+    "id": "ECO11",
+    "texte": "Une commande peut être annulée tant qu'aucune de ses lignes n'a été expédiée. L'annulation libère les quantités réservées et conserve la date ainsi que le motif de l'annulation."
+  },
+  {
+    "id": "ECO12",
+    "texte": "Le gestionnaire de stock consulte les articles sous leur seuil minimal et peut enregistrer un réapprovisionnement avec les quantités reçues, la date et le fournisseur."
   }
 ]

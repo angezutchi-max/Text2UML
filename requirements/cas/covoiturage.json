@@ -1,22 +1,50 @@
 [
   {
     "id": "COV1",
-    "texte": "Un conducteur publie un trajet de covoiturage en précisant le lieu de départ, la destination, la date et le nombre de places.",
-    "statut": "à relire par les humains"
+    "texte": "Un conducteur publie un trajet avec un lieu de départ, une destination, une date et heure, un prix par place et le nombre de places proposées."
   },
   {
     "id": "COV2",
-    "texte": "Un passager réserve une ou plusieurs places sur un trajet proposé par un conducteur.",
-    "statut": "à relire par les humains"
+    "texte": "Un passager réserve une ou plusieurs places sur un trajet. La réservation conserve sa date, le nombre de places, son état et le montant calculé."
   },
   {
     "id": "COV3",
-    "texte": "Le passager et le conducteur peuvent s'attribuer mutuellement une note et un avis après la fin du trajet.",
-    "statut": "à relire par les humains"
+    "texte": "Après la fin d'un trajet, le conducteur et les passagers peuvent s'attribuer une note et un avis. Chaque avis conserve son auteur, la personne évaluée, la réservation concernée et sa date."
   },
   {
     "id": "COV4",
-    "texte": "Le nombre de places réservées ne doit jamais excéder le nombre de places disponibles sur le véhicule.",
-    "statut": "à relire par les humains"
+    "texte": "Le nombre total de places confirmées ne peut jamais dépasser la capacité disponible du véhicule. La vérification et la confirmation de réservation sont atomiques."
+  },
+  {
+    "id": "COV5",
+    "texte": "Un utilisateur possède un profil unique et peut publier des trajets en tant que conducteur ou réserver des places en tant que passager, selon le trajet."
+  },
+  {
+    "id": "COV6",
+    "texte": "Chaque véhicule est enregistré avec son immatriculation, son modèle et sa capacité. Un trajet utilise un seul véhicule et est publié par un seul conducteur."
+  },
+  {
+    "id": "COV7",
+    "texte": "Un trajet peut comporter plusieurs étapes ordonnées avec une ville et une heure de passage prévues. Le départ précède les étapes et la destination finale."
+  },
+  {
+    "id": "COV8",
+    "texte": "Une réservation appartient à un seul passager et concerne un seul trajet. Un passager peut avoir plusieurs réservations, mais une seule réservation par trajet."
+  },
+  {
+    "id": "COV9",
+    "texte": "Une réservation peut être en attente, confirmée, annulée ou terminée. L'annulation d'une réservation confirmée libère immédiatement ses places."
+  },
+  {
+    "id": "COV10",
+    "texte": "Un trajet peut être ouvert, complet, en cours, terminé ou annulé. Seuls les trajets ouverts ayant des places disponibles peuvent recevoir une réservation."
+  },
+  {
+    "id": "COV11",
+    "texte": "Les avis ne peuvent être déposés qu'après la fin du trajet et chaque participant peut déposer au plus un avis sur un autre participant pour une même réservation."
+  },
+  {
+    "id": "COV12",
+    "texte": "Les passagers recherchent les trajets par lieux de départ et d'arrivée, date, nombre de places restantes et étapes intermédiaires."
   }
 ]
