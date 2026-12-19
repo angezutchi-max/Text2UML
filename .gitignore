@@ -12,6 +12,7 @@ htmlcov/
 # Clés et variables locales
 .env
 .env.local
+.streamlit/secrets.toml
 
 # Fichiers d'exécution volumineux
 runs/*
@@ -25,4 +26,4 @@ tests/_outputs/
 .idea/
 .DS_Store
 *.swp
-.env
+Text2UML.zip

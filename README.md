@@ -98,6 +98,24 @@ MAX_ATTEMPTS=3
 
 > **Sécurité** : Le fichier `.env` est exclu du contrôle de version par `.gitignore`. Ne commitez jamais votre clé API.
 
+### Préparer une archive légère pour l'envoi
+À la racine du projet, exécuter :
+```bash
+python3 create_zip.py
+```
+Le fichier `Text2UML.zip` contient les sources et les fichiers nécessaires, mais exclut les environnements virtuels, l'historique Git, les caches, les sorties générées, le fichier `.env` et le JAR PlantUML. Le destinataire peut installer les dépendances Python avec `pip install -r requirements.txt`, recopier `.env.example` en `.env` et renseigner sa propre clé. Pour le rendu local des diagrammes, installer PlantUML (`sudo apt install -y plantuml`) ainsi que Java.
+
+### Déployer la démo en ligne
+Le dépôt public peut être hébergé sur [Streamlit Community Cloud](https://share.streamlit.io) :
+1. Créer une application et sélectionner le dépôt `angezutchi-max/Text2UML`, la branche `amelioration` et le fichier `app_amelioration.py`.
+2. Dans **Advanced settings → Secrets**, ajouter la clé Groq (ne pas la mettre dans Git) :
+   ```toml
+   GROQ_API_KEY = "votre_cle_groq"
+   ```
+3. Déployer l'application et partager son URL. Le serveur lit la clé depuis les secrets Streamlit; le professeur n'aura rien à installer ni à configurer.
+
+Le fichier `packages.txt` installe Java et PlantUML sur l'hébergeur pour conserver les vérifications et le rendu des diagrammes.
+
 ---
 
 ## 🚀 Utilisation
